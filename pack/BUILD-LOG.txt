@@ -1,0 +1,99 @@
+# pack/nvfp4_build.sh on 2026-12-14 (Control 0.1.80 tools)
+convert start 19:05:02
+ultra: 1021 tensors, 40 layers x 256 experts; checkpoint has the experts of 40 layers
+check 1: block scales with a sign bit or NaN: 0 []
+check 2: repack equal bit for bit on 480 experts
+check 3: of 40 layers, router identical in 40; shared-expert gate within 0.70% (relative L2)
+checks passed in 24 s
+  12/120 expert tensors written, 30 s
+  24/120 expert tensors written, 36 s
+  36/120 expert tensors written, 43 s
+  48/120 expert tensors written, 49 s
+  60/120 expert tensors written, 55 s
+  72/120 expert tensors written, 61 s
+  84/120 expert tensors written, 68 s
+  96/120 expert tensors written, 74 s
+  108/120 expert tensors written, 81 s
+  120/120 expert tensors written, 88 s
+wrote /var/tmp/strata-nvfp4/q4-ultra-trunk-nvfp4.gguf in 90 s
+pack start 19:06:32
+tokenizer/: vocab 248320, merges 247587, pre qwen4, specials {'tokenizer.ggml.eos_token_id': 248046, 'tokenizer.ggml.padding_token_id': 248044}
+index.txt: 1021 tensors, 1 served natively, 0 in extra.bin, arena 4.32 GiB
+conversions.json: 81 tensors converted to the engine's form (80 exact, 1 rounded; max |err| 2.98e-08)
+narrowed to F16 by the loader: blk.1.ple_conv1d.weight (f32->f16 by the loader (index kind 3, round-to-nearest-even), index kind 3)
+compat-bf16: 0 tensors, 0.00 GiB; expert and PLE table bytes unchanged
+  layer  0  NVFP4   /NVFP4   blob  1769488  at 0.00 GiB
+  layer  8  NVFP4   /NVFP4   blob  1769488  at 3.38 GiB
+  layer 16  NVFP4   /NVFP4   blob  1769488  at 6.75 GiB
+  layer 24  NVFP4   /NVFP4   blob  1769488  at 10.13 GiB
+  layer 32  NVFP4   /NVFP4   blob  1769488  at 13.50 GiB
+experts.bin: 40 layers, 16.88 GiB
+build done 19:07:12
+/var/tmp/strata-nvfp4:
+total 22806924
+drwxrwxr-x  4 user  user         4096 Dec 14 19:06 .
+drwxrwxrwt 14 root   root          4096 Dec 14 18:04 ..
+drwxrwxr-x  3 user  user         4096 Dec 14 19:07 pack
+-rw-rw-r--  1 user  user  23354261504 Dec 14 19:06 q4-ultra-trunk-nvfp4.gguf
+drwxrwxr-x  3 user  user         4096 Dec 14 19:02 src
+
+/var/tmp/strata-nvfp4/pack:
+total 22223496
+drwxrwxr-x 3 user  user         4096 Dec 14 19:07 .
+drwxrwxr-x 4 user  user         4096 Dec 14 19:06 ..
+-rw-rw-r-- 1 user  user          113 Dec 14 19:06 compat-bf16.json
+-rw-rw-r-- 1 user  user        27317 Dec 14 19:06 conversions.json
+-rw-rw-r-- 1 user  user   4637143552 Dec 14 19:06 dense.bin
+-rw-rw-r-- 1 user  user  18119557120 Dec 14 19:07 experts.bin
+-rw-rw-r-- 1 user  user          237 Dec 14 19:07 experts.bin.src.json
+-rw-rw-r-- 1 user  user        94055 Dec 14 19:06 index.txt
+-rw-rw-r-- 1 user  user         1330 Dec 14 19:06 native_experts.txt
+drwxrwxr-x 2 user  user         4096 Dec 14 19:06 tokenizer
+
+# pack/h6_build.sh on 2026-12-18 (adds the 120 input_scale tensors)
+2026-12-18 14:22:59 gguf start
+hybrid: 1141 tensors, 40 layers x 256 experts; input_scale 30720 values, min 0.001639 max 0.07738
+wrote /var/tmp/strata-nvfp4/is/q4-ultra-trunk-nvfp4.gguf: 1141 + 120 tensors in 30 s
+2026-12-18 14:23:29 verify start
+hybrid: 1141 tensors, 40 layers x 256 experts; input_scale 30720 values, min 0.001639 max 0.07738
+verify: keys differing 0 []; tensors 1141 -> 1261 (missing 0, extra 120, extra not a correct input_scale 0); original tensors not byte-identical 0 []; 53 s
+verify passed
+2026-12-18 14:24:35 pack start
+tokenizer/: vocab 248320, merges 247587, pre qwen4, specials {'tokenizer.ggml.eos_token_id': 248046, 'tokenizer.ggml.padding_token_id': 248044}
+index.txt: 1141 tensors, 1 served natively, 0 in extra.bin, arena 4.32 GiB
+conversions.json: 81 tensors converted to the engine's form (80 exact, 1 rounded; max |err| 2.98e-08)
+narrowed to F16 by the loader: blk.1.ple_conv1d.weight (f32->f16 by the loader (index kind 3, round-to-nearest-even), index kind 3)
+compat-bf16: 0 tensors, 0.00 GiB; expert and PLE table bytes unchanged
+  layer  0  NVFP4   /NVFP4   blob  1769488  at 0.00 GiB
+  layer  8  NVFP4   /NVFP4   blob  1769488  at 3.38 GiB
+  layer 16  NVFP4   /NVFP4   blob  1769488  at 6.75 GiB
+  layer 24  NVFP4   /NVFP4   blob  1769488  at 10.13 GiB
+  layer 32  NVFP4   /NVFP4   blob  1769488  at 13.50 GiB
+experts.bin: 40 layers, 16.88 GiB
+2026-12-18 14:25:19 experts.bin sha256
+2026-12-18 14:25:41 experts.bin production 36bf0e63e417e5722e671de32428b630eaaf3f316ece366537900d72594a0827
+2026-12-18 14:25:41 experts.bin new        36bf0e63e417e5722e671de32428b630eaaf3f316ece366537900d72594a0827
+2026-12-18 14:25:41 experts.bin identical
+2026-12-18 14:25:41 tokenizer identical
+2026-12-18 14:25:41 compat-bf16.json differs
+2026-12-18 14:25:41 conversions.json differs
+2026-12-18 14:25:41 build done
+/var/tmp/strata-nvfp4/is:
+total 22808852
+drwxrwxr-x 3 user  user         4096 Dec 18 14:24 .
+drwxrwxr-x 4 user  user         4096 Dec 18 14:22 ..
+drwxrwxr-x 3 user  user         4096 Dec 18 14:25 pack
+-rw-rw-r-- 1 user  user  23356243968 Dec 18 14:23 q4-ultra-trunk-nvfp4.gguf
+
+/var/tmp/strata-nvfp4/is/pack:
+total 22223628
+drwxrwxr-x 3 user  user         4096 Dec 18 14:25 .
+drwxrwxr-x 3 user  user         4096 Dec 18 14:24 ..
+-rw-rw-r-- 1 user  user          116 Dec 18 14:24 compat-bf16.json
+-rw-rw-r-- 1 user  user        27317 Dec 18 14:24 conversions.json
+-rw-rw-r-- 1 user  user   4637266432 Dec 18 14:24 dense.bin
+-rw-rw-r-- 1 user  user  18119557120 Dec 18 14:25 experts.bin
+-rw-rw-r-- 1 user  user          237 Dec 18 14:25 experts.bin.src.json
+-rw-rw-r-- 1 user  user       105279 Dec 18 14:24 index.txt
+-rw-rw-r-- 1 user  user         1330 Dec 18 14:24 native_experts.txt
+drwxrwxr-x 2 user  user         4096 Dec 18 14:24 tokenizer

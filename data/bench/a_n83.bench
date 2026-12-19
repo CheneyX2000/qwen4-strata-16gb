@@ -1,0 +1,39 @@
+{"suite": "metrics"}
+{"suite": "decode", "case": "prose", "rep": 0, "ttft": 0.151, "decode_tps": 119.0, "prompt_tokens": 45, "cached_tokens": 0, "completion_tokens": 400, "total": 3.513, "drafts_offered": 284, "drafts_accepted": 161}
+{"suite": "decode", "case": "prose", "rep": 1, "ttft": 0.049, "decode_tps": 129.74, "prompt_tokens": 45, "cached_tokens": 40, "completion_tokens": 400, "total": 3.132, "drafts_offered": 273, "drafts_accepted": 172}
+{"suite": "decode", "case": "prose", "rep": 2, "ttft": 0.037, "decode_tps": 126.22, "prompt_tokens": 45, "cached_tokens": 40, "completion_tokens": 400, "total": 3.206, "drafts_offered": 260, "drafts_accepted": 162}
+{"suite": "decode", "case": "code_new", "rep": 0, "ttft": 0.158, "decode_tps": 160.51, "prompt_tokens": 51, "cached_tokens": 0, "completion_tokens": 400, "total": 2.65, "drafts_offered": 333, "drafts_accepted": 246}
+{"suite": "decode", "case": "code_new", "rep": 1, "ttft": 0.049, "decode_tps": 175.53, "prompt_tokens": 51, "cached_tokens": 46, "completion_tokens": 400, "total": 2.328, "drafts_offered": 317, "drafts_accepted": 251}
+{"suite": "decode", "case": "code_new", "rep": 2, "ttft": 0.036, "decode_tps": 187.25, "prompt_tokens": 51, "cached_tokens": 46, "completion_tokens": 400, "total": 2.172, "drafts_offered": 320, "drafts_accepted": 263}
+{"suite": "decode", "case": "code_edit", "rep": 0, "ttft": 0.048, "decode_tps": 258.61, "prompt_tokens": 1708, "cached_tokens": 1703, "completion_tokens": 400, "total": 1.595, "drafts_offered": 368, "drafts_accepted": 353}
+{"suite": "decode", "case": "code_edit", "rep": 1, "ttft": 0.036, "decode_tps": 267.78, "prompt_tokens": 1708, "cached_tokens": 1703, "completion_tokens": 400, "total": 1.53, "drafts_offered": 365, "drafts_accepted": 349}
+{"suite": "decode", "case": "code_edit", "rep": 2, "ttft": 0.036, "decode_tps": 268.69, "prompt_tokens": 1708, "cached_tokens": 1703, "completion_tokens": 400, "total": 1.525, "drafts_offered": 364, "drafts_accepted": 349}
+{"suite": "decode", "case": "json", "rep": 0, "ttft": 0.149, "decode_tps": 200.81, "prompt_tokens": 58, "cached_tokens": 0, "completion_tokens": 400, "total": 2.141, "drafts_offered": 323, "drafts_accepted": 279}
+{"suite": "decode", "case": "json", "rep": 1, "ttft": 0.047, "decode_tps": 210.42, "prompt_tokens": 58, "cached_tokens": 53, "completion_tokens": 400, "total": 1.948, "drafts_offered": 310, "drafts_accepted": 279}
+{"suite": "decode", "case": "json", "rep": 2, "ttft": 0.047, "decode_tps": 210.22, "prompt_tokens": 58, "cached_tokens": 53, "completion_tokens": 400, "total": 1.95, "drafts_offered": 313, "drafts_accepted": 279}
+{"suite": "decode", "case": "think", "rep": 0, "ttft": 0.155, "decode_tps": 180.29, "prompt_tokens": 76, "cached_tokens": 0, "completion_tokens": 502, "total": 2.939, "drafts_offered": 383, "drafts_accepted": 321}
+{"suite": "decode", "case": "think", "rep": 1, "ttft": 0.045, "decode_tps": 199.02, "prompt_tokens": 76, "cached_tokens": 72, "completion_tokens": 778, "total": 3.954, "drafts_offered": 594, "drafts_accepted": 522}
+{"suite": "decode", "case": "think", "rep": 2, "ttft": 0.033, "decode_tps": 199.98, "prompt_tokens": 76, "cached_tokens": 72, "completion_tokens": 739, "total": 3.728, "drafts_offered": 575, "drafts_accepted": 499}
+{"suite": "prefill", "case": "4k", "ttft": 2.838, "decode_tps": 103.89, "prompt_tokens": 10191, "cached_tokens": 0, "completion_tokens": 6, "total": 2.896}
+{"suite": "prefill", "case": "16k", "ttft": 10.535, "decode_tps": 118.78, "prompt_tokens": 40427, "cached_tokens": 0, "completion_tokens": 8, "total": 10.602}
+{"suite": "prefill", "case": "48k", "ttft": 33.169, "decode_tps": 127.41, "prompt_tokens": 120394, "cached_tokens": 0, "completion_tokens": 8, "total": 33.232}
+{"suite": "agents", "case": "k1", "wall": 26.11}
+{"suite": "agents", "case": "k2", "wall": 21.86}
+{"suite": "agents", "case": "k4", "wall": 37.58}
+{"suite": "agents", "case": "k6", "wall": 47.39}
+{"suite": "decode", "case": "prose", "rep": 0, "ttft": 0.137, "decode_tps": 126.29, "prompt_tokens": 45, "cached_tokens": 0, "completion_tokens": 400, "total": 3.304, "drafts_offered": 268, "drafts_accepted": 169}
+{"suite": "decode", "case": "prose", "rep": 1, "ttft": 0.035, "decode_tps": 125.97, "prompt_tokens": 45, "cached_tokens": 40, "completion_tokens": 400, "total": 3.21, "drafts_offered": 288, "drafts_accepted": 166}
+{"suite": "decode", "case": "prose", "rep": 2, "ttft": 0.037, "decode_tps": 123.79, "prompt_tokens": 45, "cached_tokens": 40, "completion_tokens": 400, "total": 3.268, "drafts_offered": 284, "drafts_accepted": 160}
+{"suite": "decode", "case": "code_new", "rep": 0, "ttft": 0.154, "decode_tps": 167.79, "prompt_tokens": 51, "cached_tokens": 0, "completion_tokens": 400, "total": 2.538, "drafts_offered": 328, "drafts_accepted": 254}
+{"suite": "decode", "case": "code_new", "rep": 1, "ttft": 0.036, "decode_tps": 174.58, "prompt_tokens": 51, "cached_tokens": 46, "completion_tokens": 400, "total": 2.327, "drafts_offered": 302, "drafts_accepted": 247}
+{"suite": "decode", "case": "code_new", "rep": 2, "ttft": 0.036, "decode_tps": 173.75, "prompt_tokens": 51, "cached_tokens": 46, "completion_tokens": 400, "total": 2.338, "drafts_offered": 314, "drafts_accepted": 249}
+{"suite": "decode", "case": "code_edit", "rep": 0, "ttft": 0.149, "decode_tps": 249.92, "prompt_tokens": 1708, "cached_tokens": 1703, "completion_tokens": 400, "total": 1.749, "drafts_offered": 362, "drafts_accepted": 347}
+{"suite": "decode", "case": "code_edit", "rep": 1, "ttft": 0.049, "decode_tps": 270.5, "prompt_tokens": 1708, "cached_tokens": 1703, "completion_tokens": 400, "total": 1.528, "drafts_offered": 362, "drafts_accepted": 349}
+{"suite": "decode", "case": "code_edit", "rep": 2, "ttft": 0.048, "decode_tps": 269.96, "prompt_tokens": 1708, "cached_tokens": 1703, "completion_tokens": 400, "total": 1.529, "drafts_offered": 363, "drafts_accepted": 349}
+{"suite": "decode", "case": "json", "rep": 0, "ttft": 0.157, "decode_tps": 206.46, "prompt_tokens": 58, "cached_tokens": 0, "completion_tokens": 400, "total": 2.094, "drafts_offered": 307, "drafts_accepted": 281}
+{"suite": "decode", "case": "json", "rep": 1, "ttft": 0.048, "decode_tps": 210.68, "prompt_tokens": 58, "cached_tokens": 53, "completion_tokens": 400, "total": 1.947, "drafts_offered": 302, "drafts_accepted": 277}
+{"suite": "decode", "case": "json", "rep": 2, "ttft": 0.048, "decode_tps": 207.96, "prompt_tokens": 58, "cached_tokens": 53, "completion_tokens": 400, "total": 1.971, "drafts_offered": 301, "drafts_accepted": 275}
+{"suite": "decode", "case": "think", "rep": 0, "ttft": 0.171, "decode_tps": 201.23, "prompt_tokens": 76, "cached_tokens": 0, "completion_tokens": 654, "total": 3.421, "drafts_offered": 511, "drafts_accepted": 449}
+{"suite": "decode", "case": "think", "rep": 1, "ttft": 0.045, "decode_tps": 196.5, "prompt_tokens": 76, "cached_tokens": 72, "completion_tokens": 741, "total": 3.816, "drafts_offered": 575, "drafts_accepted": 495}
+{"suite": "decode", "case": "think", "rep": 2, "ttft": 0.034, "decode_tps": 209.42, "prompt_tokens": 76, "cached_tokens": 72, "completion_tokens": 666, "total": 3.214, "drafts_offered": 514, "drafts_accepted": 460}
+{"suite": "metrics"}

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="646" viewBox="0 0 720 646" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Decode speed by kind, RTX 5060 Ti 16 GB</title>
+<desc id="d">Horizontal grouped bars, tokens per second, median of six runs. The hybrid is fastest in every kind. Prose: Ultra 76.5, Hybrid 124.1, Balanced-v3 82.4, Compact-v3 103.0; New code: Ultra 109.8, Hybrid 177.3, Balanced-v3 125.7, Compact-v3 153.3; Code edit: Ultra 153.8, Hybrid 266.1, Balanced-v3 195.8, Compact-v3 200.0; JSON: Ultra 125.6, Hybrid 208.9, Balanced-v3 139.2, Compact-v3 165.0; Thinking: Ultra 140.1, Hybrid 203.6, Balanced-v3 134.6, Compact-v3 163.2.</desc>
+<rect width="720" height="646" fill="#ffffff"/>
+<text x="16.0" y="28.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Decode speed by kind, RTX 5060 Ti 16 GB</text>
+<text x="16.0" y="48.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">Median of six runs per kind; engine 0.1.83, default mode, tuned MTP</text>
+<rect x="16" y="66" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="31.0" y="75.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400">Ultra</text>
+<rect x="85.5" y="66" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="100.5" y="75.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400">Hybrid</text>
+<rect x="161.875" y="66" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="176.9" y="75.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400">Balanced-v3</text>
+<rect x="272.625" y="66" width="10" height="10" rx="2" fill="#f2a600"/>
+<text x="287.6" y="75.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400">Compact-v3</text>
+<line x1="200.5" y1="96" x2="200.5" y2="550" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="296.5" y1="96" x2="296.5" y2="550" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="392.5" y1="96" x2="392.5" y2="550" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="488.5" y1="96" x2="488.5" y2="550" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="584.5" y1="96" x2="584.5" y2="550" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="680.5" y1="96" x2="680.5" y2="550" stroke="#e7e7e7" stroke-width="1"/>
+<text x="104.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">0</text>
+<text x="200.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">50</text>
+<text x="296.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">100</text>
+<text x="392.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">150</text>
+<text x="488.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">200</text>
+<text x="584.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">250</text>
+<text x="680.0" y="568.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">300</text>
+<text x="392.0" y="590.0" font-size="12.5" fill="#666666" text-anchor="middle" font-weight="400">Tokens per second</text>
+<text x="92.0" y="143.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Prose</text>
+<path d="M104.00,104.00H246.91A4.0,4.0 0 0 1 250.91,108.00V116.00A4.0,4.0 0 0 1 246.91,120.00H104.00Z" fill="#f47230"/>
+<text x="111.0" y="116.0" font-size="11.5" fill="#ffffff" text-anchor="start" font-weight="600">Ultra</text>
+<path d="M104.00,122.00H338.18A4.0,4.0 0 0 1 342.18,126.00V134.00A4.0,4.0 0 0 1 338.18,138.00H104.00Z" fill="#257de0"/>
+<text x="111.0" y="134.0" font-size="11.5" fill="#ffffff" text-anchor="start" font-weight="600">Hybrid</text>
+<text x="348.2" y="134.0" font-size="11.5" fill="#191919" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">124</text>
+<path d="M104.00,140.00H258.18A4.0,4.0 0 0 1 262.18,144.00V152.00A4.0,4.0 0 0 1 258.18,156.00H104.00Z" fill="#00b894"/>
+<text x="111.0" y="152.0" font-size="11.5" fill="#ffffff" text-anchor="start" font-weight="600">Balanced-v3</text>
+<path d="M104.00,158.00H297.81A4.0,4.0 0 0 1 301.81,162.00V170.00A4.0,4.0 0 0 1 297.81,174.00H104.00Z" fill="#f2a600"/>
+<text x="111.0" y="170.0" font-size="11.5" fill="#0b0b0b" text-anchor="start" font-weight="600">Compact-v3</text>
+<text x="92.0" y="235.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">New code</text>
+<path d="M104.00,196.00H310.78A4.0,4.0 0 0 1 314.78,200.00V208.00A4.0,4.0 0 0 1 310.78,212.00H104.00Z" fill="#f47230"/>
+<path d="M104.00,214.00H440.50A4.0,4.0 0 0 1 444.50,218.00V226.00A4.0,4.0 0 0 1 440.50,230.00H104.00Z" fill="#257de0"/>
+<text x="450.5" y="226.0" font-size="11.5" fill="#191919" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">177</text>
+<path d="M104.00,232.00H341.29A4.0,4.0 0 0 1 345.29,236.00V244.00A4.0,4.0 0 0 1 341.29,248.00H104.00Z" fill="#00b894"/>
+<path d="M104.00,250.00H394.28A4.0,4.0 0 0 1 398.28,254.00V262.00A4.0,4.0 0 0 1 394.28,266.00H104.00Z" fill="#f2a600"/>
+<text x="92.0" y="327.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Code edit</text>
+<path d="M104.00,288.00H395.29A4.0,4.0 0 0 1 399.29,292.00V300.00A4.0,4.0 0 0 1 395.29,304.00H104.00Z" fill="#f47230"/>
+<path d="M104.00,306.00H611.00A4.0,4.0 0 0 1 615.00,310.00V318.00A4.0,4.0 0 0 1 611.00,322.00H104.00Z" fill="#257de0"/>
+<text x="621.0" y="318.0" font-size="11.5" fill="#191919" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">266</text>
+<path d="M104.00,324.00H475.94A4.0,4.0 0 0 1 479.94,328.00V336.00A4.0,4.0 0 0 1 475.94,340.00H104.00Z" fill="#00b894"/>
+<path d="M104.00,342.00H484.03A4.0,4.0 0 0 1 488.03,346.00V354.00A4.0,4.0 0 0 1 484.03,358.00H104.00Z" fill="#f2a600"/>
+<text x="92.0" y="419.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">JSON</text>
+<path d="M104.00,380.00H341.13A4.0,4.0 0 0 1 345.13,384.00V392.00A4.0,4.0 0 0 1 341.13,396.00H104.00Z" fill="#f47230"/>
+<path d="M104.00,398.00H501.00A4.0,4.0 0 0 1 505.00,402.00V410.00A4.0,4.0 0 0 1 501.00,414.00H104.00Z" fill="#257de0"/>
+<text x="511.0" y="410.0" font-size="11.5" fill="#191919" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">209</text>
+<path d="M104.00,416.00H367.28A4.0,4.0 0 0 1 371.28,420.00V428.00A4.0,4.0 0 0 1 367.28,432.00H104.00Z" fill="#00b894"/>
+<path d="M104.00,434.00H416.89A4.0,4.0 0 0 1 420.89,438.00V446.00A4.0,4.0 0 0 1 416.89,450.00H104.00Z" fill="#f2a600"/>
+<text x="92.0" y="511.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Thinking</text>
+<path d="M104.00,472.00H368.96A4.0,4.0 0 0 1 372.96,476.00V484.00A4.0,4.0 0 0 1 368.96,488.00H104.00Z" fill="#f47230"/>
+<path d="M104.00,490.00H490.91A4.0,4.0 0 0 1 494.91,494.00V502.00A4.0,4.0 0 0 1 490.91,506.00H104.00Z" fill="#257de0"/>
+<text x="500.9" y="502.0" font-size="11.5" fill="#191919" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">204</text>
+<path d="M104.00,508.00H358.37A4.0,4.0 0 0 1 362.37,512.00V520.00A4.0,4.0 0 0 1 358.37,524.00H104.00Z" fill="#00b894"/>
+<path d="M104.00,526.00H413.28A4.0,4.0 0 0 1 417.28,530.00V538.00A4.0,4.0 0 0 1 413.28,542.00H104.00Z" fill="#f2a600"/>
+<line x1="103.5" y1="96" x2="103.5" y2="550" stroke="#c2c2c2" stroke-width="1"/>
+<text x="16.0" y="616.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">Ultra ran on December 16, the other three on December 17, each from a fresh engine start with the same launcher config.</text>
+<text x="16.0" y="632.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">Hybrid: Ultra with RadixArk's NVFP4 experts. Balanced-v3 and Compact-v3: Strata's own QAT tiers.</text>
+</svg>

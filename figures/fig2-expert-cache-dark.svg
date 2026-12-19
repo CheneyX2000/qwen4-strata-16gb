@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="438" viewBox="0 0 760 438" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Why the same cache holds 1.73 times as many experts</title>
+<desc id="d">Two panels of horizontal bars. A: mean size of one expert, Ultra cached 3.08 MB, Ultra all 2.44 MB, hybrid 1.77 MB; ratios 1.26 and 1.38. B: experts in the cache, Ultra 2,483 in 7.13 GiB, hybrid 4,306 in 7.10 GiB, 1.73 times as many; the sizes predict 1.74.</desc>
+<rect width="760" height="438" fill="#191919"/>
+<text x="16.0" y="28.0" font-size="16" fill="#efefef" text-anchor="start" font-weight="600">Why the same cache holds 1.73 times as many experts</text>
+<text x="16.0" y="48.0" font-size="12.5" fill="#9c9c9c" text-anchor="start" font-weight="400">Engine 0.1.83, about 7.1 GiB of expert cache on a 16 GB card</text>
+<rect x="16" y="66" width="10" height="10" rx="2" fill="#e76624"/>
+<text x="31.0" y="75.0" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400">Ultra</text>
+<rect x="85.5" y="66" width="10" height="10" rx="2" fill="#338ced"/>
+<text x="100.5" y="75.0" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400">Hybrid</text>
+<text x="16.0" y="106.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">A. Mean size of one expert (MB)</text>
+<line x1="322.5" y1="110" x2="322.5" y2="214" stroke="#303030" stroke-width="1"/>
+<line x1="407.5" y1="110" x2="407.5" y2="214" stroke="#303030" stroke-width="1"/>
+<line x1="493.5" y1="110" x2="493.5" y2="214" stroke="#303030" stroke-width="1"/>
+<text x="236.0" y="230.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">0</text>
+<text x="321.7" y="230.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">1</text>
+<text x="407.4" y="230.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">2</text>
+<text x="493.1" y="230.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">3</text>
+<text x="224.0" y="132.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">Ultra, its 2,483 cached experts</text>
+<path d="M236.00,118.00H496.28A4.0,4.0 0 0 1 500.28,122.00V134.00A4.0,4.0 0 0 1 496.28,138.00H236.00Z" fill="#e76624"/>
+<text x="506.3" y="132.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">3.08</text>
+<text x="224.0" y="166.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">Ultra, all 10,240 experts</text>
+<path d="M236.00,152.00H441.15A4.0,4.0 0 0 1 445.15,156.00V168.00A4.0,4.0 0 0 1 441.15,172.00H236.00Z" fill="#e76624"/>
+<text x="451.1" y="166.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">2.44</text>
+<text x="224.0" y="200.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">Hybrid, every expert</text>
+<path d="M236.00,186.00H383.67A4.0,4.0 0 0 1 387.67,190.00V202.00A4.0,4.0 0 0 1 383.67,206.00H236.00Z" fill="#338ced"/>
+<text x="393.7" y="200.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">1.77</text>
+<line x1="235.5" y1="110" x2="235.5" y2="214" stroke="#474747" stroke-width="1"/>
+<path d="M554,128.0H560V159.0H554" fill="none" stroke="#9c9c9c" stroke-width="1.5"/>
+<text x="570.0" y="141.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">1.26×</text>
+<text x="570.0" y="156.5" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">hottest experts are 8-bit</text>
+<path d="M554,165.0H560V196.0H554" fill="none" stroke="#9c9c9c" stroke-width="1.5"/>
+<text x="570.0" y="178.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">1.38×</text>
+<text x="570.0" y="193.5" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">6.21 → 4.5 bits per weight</text>
+<text x="16.0" y="270.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">B. Experts held in the cache</text>
+<line x1="296.5" y1="274" x2="296.5" y2="344" stroke="#303030" stroke-width="1"/>
+<line x1="356.5" y1="274" x2="356.5" y2="344" stroke="#303030" stroke-width="1"/>
+<line x1="416.5" y1="274" x2="416.5" y2="344" stroke="#303030" stroke-width="1"/>
+<line x1="476.5" y1="274" x2="476.5" y2="344" stroke="#303030" stroke-width="1"/>
+<line x1="536.5" y1="274" x2="536.5" y2="344" stroke="#303030" stroke-width="1"/>
+<text x="236.0" y="360.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">0</text>
+<text x="296.0" y="360.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">1,000</text>
+<text x="356.0" y="360.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">2,000</text>
+<text x="416.0" y="360.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">3,000</text>
+<text x="476.0" y="360.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">4,000</text>
+<text x="536.0" y="360.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">5,000</text>
+<text x="224.0" y="296.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">Ultra, in 7.13 GiB</text>
+<path d="M236.00,282.00H380.98A4.0,4.0 0 0 1 384.98,286.00V298.00A4.0,4.0 0 0 1 380.98,302.00H236.00Z" fill="#e76624"/>
+<text x="391.0" y="296.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">2,483</text>
+<text x="224.0" y="330.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">Hybrid, in 7.10 GiB</text>
+<path d="M236.00,316.00H490.36A4.0,4.0 0 0 1 494.36,320.00V332.00A4.0,4.0 0 0 1 490.36,336.00H236.00Z" fill="#338ced"/>
+<text x="500.4" y="330.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">4,306</text>
+<line x1="235.5" y1="274" x2="235.5" y2="344" stroke="#474747" stroke-width="1"/>
+<path d="M554,292.0H560V326.0H554" fill="none" stroke="#9c9c9c" stroke-width="1.5"/>
+<text x="570.0" y="307.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">1.73×</text>
+<text x="570.0" y="322.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">predicted 1.26 × 1.38 = 1.74</text>
+<text x="16.0" y="390.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">Sizes: Ultra's 10,240 experts take 23.27 GiB; a repacked NVFP4 expert is 1,769,488 bytes (1 MB = 10⁶ bytes).</text>
+<text x="16.0" y="406.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">Ultra's cache takes the profile's top 2,483 experts, 2,026 of them 8-bit and 457 6-bit: 7.13 GiB, 3.08 MB each.</text>
+<text x="16.0" y="422.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">Counts from the start logs. Per GiB of cache the hybrid holds 1.74 times as many experts.</text>
+</svg>

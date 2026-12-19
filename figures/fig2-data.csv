@@ -1,0 +1,9 @@
+quantity,value,how
+"Ultra, mean of all experts (MB)",2.44,"23.27 GiB / 10,240"
+"Hybrid, one NVFP4 expert (MB)",1.7695,"1,769,488 bytes"
+"Ultra, mean of its cached experts (MB)",3.0833,"7.13 GiB / 2,483 slots"
+Ultra cached / all,1.2636,
+Ultra all / NVFP4,1.379,
+predicted count ratio,1.7425,product of the two
+measured count ratio,1.7342,"4,306 / 2,483"
+measured ratio per GiB,1.7415,"(4,306 / 7.10) / (2,483 / 7.13)"
