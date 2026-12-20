@@ -1,4 +1,4 @@
-**Write-ups:** [Speed, residency and determinism](README.md) · **Quality: does NVFP4 make it dumber?** (this page)
+**Write-ups:** [Speed, residency and determinism](README.md) · **Quality: does NVFP4 make it dumber?** (this page) · [Placement: same prompt, different answer](placement.md)
 
 # Does NVFP4 make Qwen4-35B-A3B dumber? 2,869 paired questions against a 6-bit reference on a 16 GB RTX 5060 Ti
 

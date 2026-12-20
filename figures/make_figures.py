@@ -235,11 +235,11 @@ def main():
                        " / ".join(f"{r['prompt_tokens'] / r['ttft']:,.0f}" for r in pre),
                        " / ".join(f"{ag[k]:.1f}" for k in ("k1", "k2", "k4", "k6"))])
     with open(os.path.join(HERE, "fig1-data.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["bench file", "build", "date", "kind", "runs", "median tok/s", "min", "max", "all runs"])
         w.writerows(rows_csv)
     with open(os.path.join(HERE, "speed-tables.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["bench file", "build", "date", "prefill prompt tokens", "prefill tok/s (prompt tokens / ttft)",
                     "1 / 2 / 4 / 6 agents, wall seconds"])
         w.writerows(tables)
@@ -253,7 +253,7 @@ def main():
     f2["r_count"] = HYBRID_CACHE[0] / ULTRA_CACHE[0]
     f2["r_per_gib"] = (HYBRID_CACHE[0] / HYBRID_CACHE[1]) / (ULTRA_CACHE[0] / ULTRA_CACHE[1])
     with open(os.path.join(HERE, "fig2-data.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["quantity", "value", "how"])
         w.writerow(["Ultra, mean of all experts (MB)", round(f2["ultra_all_mb"], 4), "23.27 GiB / 10,240"])
         w.writerow(["Hybrid, one NVFP4 expert (MB)", round(f2["nvfp4_mb"], 4), "1,769,488 bytes"])

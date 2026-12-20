@@ -282,19 +282,19 @@ def main():
         res = cc.section4(f"{runs}/results.jsonl")
     f3 = fig3_data(cc.load_npz(npz))
     with open(os.path.join(HERE, "b-fig1-data.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["benchmark", "items", "hybrid %", "ultra %", "hybrid - ultra (points)", "ci low", "ci high",
                     "only hybrid right", "only ultra right"])
         for k, s in f1:
             w.writerow([k, s["n"], round(s["a"], 2), round(s["b"], 2), round(s["d"], 3), round(s["lo"], 3),
                         round(s["hi"], 3), s["only_a"], s["only_b"]])
     with open(os.path.join(HERE, "b-fig2-data.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["pair", "items whose outcome differs", "C-Eval answers changed", "BFCL calls changed"])
         for k, v in res.items():
             w.writerow([k, *v])
     with open(os.path.join(HERE, "b-fig3-data.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["text", "ultra top-token probability", "agreement 1K %", "positions 1K", "agreement 120K %",
                     "positions 120K"])
         for r in f3:

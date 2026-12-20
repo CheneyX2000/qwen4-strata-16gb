@@ -1,0 +1,57 @@
+Section 1 and TL;DR: the agent suite, new conversations against replayed ones
+  ok   new conversations, seconds, Ultra / hybrid / Compact-v3: ['32 / 35 / 66 / 100', '24 / 26 / 43 / 66', '28 / 31 / 56 / 84']
+  ok   replayed, seconds, Ultra / hybrid / Compact-v3: ['30 / 29 / 48 / 57', '23 / 22 / 35 / 47', '24 / 27 / 40 / 47']
+  ok   seconds replaying took off the 6-agent time, Ultra / Compact-v3 / hybrid: ['43', '37', '20']
+  ok   TL;DR: hybrid and Compact-v3 replayed at 6 agents; with new conversations: ['47', '47', '66', '84']
+  ok   Ultra and Compact-v3: repeated turns with the same reply: ['28 of 28', '28 of 28']
+  ok   hybrid: repeated turns whose reply differed: 25 of 28
+  ok   hybrid: repeated agents whose first reply differed: 6 of 7
+  ok   Ultra at 6 agents, replayed: agents that continue a parked conversation: 4
+  ok   Ultra at 6 agents: prompt tokens re-read, replayed / new conversations (to the hundred): ['44,165', '132,800']
+  ok   hybrid at 6 agents, replayed: prompt tokens re-read: 78,111
+
+Sections 2 and 4: where the hybrid's experts ran (engine lines)
+  ok   hybrid runs: expert cache slots: 3,924–3,948
+  ok   hybrid runs with an automatic PCIe share: its start: ['0.15']
+  ok   default: routed experts in the cache / read over PCIe / missed, not read over PCIe: 89.2% / 0.6% / 10.2%
+  ok   default: repeated turns identical: 0 of 12
+  ok   suffix and lookup drafters off: routed experts in the cache / read over PCIe / missed, not read over PCIe: 89.5% / 0.5% / 10.0%
+  ok   suffix and lookup drafters off: repeated turns identical: 0 of 12
+  ok   --adapt-every 0: routed experts in the cache / read over PCIe / missed, not read over PCIe: 58.0% / 2.4% / 39.5%
+  ok   --adapt-every 0: repeated turns identical: 4 of 12
+  ok   --pcie-frac 0: routed experts in the cache / read over PCIe / missed, not read over PCIe: 88.8% / 0 / 11.2%
+  ok   --pcie-frac 0: repeated turns identical: 0 of 12
+  ok   --pcie-frac 1: routed experts in the cache / read over PCIe / missed, not read over PCIe: 90.5% / 9.3% / 0.2%
+  ok   --pcie-frac 1: repeated turns identical: 12 of 12
+  ok   --deterministic, drafters off: routed experts in the cache / read over PCIe / missed, not read over PCIe: 90.7% / 9.3% / under 0.01%
+  ok   --deterministic, drafters off: repeated turns identical: 12 of 12
+  ok   --deterministic, drafters on: routed experts in the cache / read over PCIe / missed, not read over PCIe: 90.5% / 9.3% / 0.2%
+  ok   --deterministic, drafters on: repeated turns identical: 12 of 12
+  ok   --pcie-frac 1 and deterministic with drafters on: the most missed without a PCIe read in one request: up to 2%
+  ok   --adapt-every 0: repeated agents that differed from their first reply on: 2 of 3, first difference at turn [0]
+  ok   deterministic mode's start line: every missed expert on the GPU: True
+
+Section 4: decode, geometric mean of the five kinds, one run each (client tok/s, as the main post)
+  ok   default / --pcie-frac 1 / drafters off / --deterministic drafters off: ['183.8', '131.6', '174.7', '127.1']
+  ok   change: --pcie-frac 1 against the default; deterministic against drafters off: ['-28%', '-27%']
+
+Section 5: the request sequence of #9547 in one process (window d9547, engine 0.1.84)
+  ok   every start sends the same 14 requests: True
+  ok   the sequence: prompt 1 four times with another prompt between the 2nd and 3rd, prompt 2 likewise, the thinking prompt twice, the document, then one more round: P1 P1 Q P1 P2 P2 Q P2 T T L P1 P2 T
+  ok   the document, prompt tokens: 3,732
+  ok   Ultra, default: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | BBC']
+  ok   Ultra, --deterministic --pcie-frac 0, CPU share 0: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | DDE']
+  ok   the same plus GROUP_GATHER=0, two starts: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | AAA']
+  ok   the same, MTP drafting only: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | AAA']
+  ok   the same, no drafting: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | AAA']
+  ok   Hybrid, --deterministic, CPU share 0: prompt 1 x4 | prompt 2 x4 | thinking x3: ['BBCD | BBBB | FFF']
+  ok   the same, suffix and lookup drafters off: prompt 1 x4 | prompt 2 x4 | thinking x3: ['BBCD | BBBB | FFF']
+  ok   no drafting: draft tokens offered: [0]
+  ok   Ultra: the second request reused ... of its ... prompt tokens: 38 of 43
+  ok   Ultra's thinking prompt: draft tokens offered, first time / next two (same answer): ([579, 575, 575], 1)
+  ok   without GROUP_GATHER=0: the thinking answer that changed is the one after the document: True
+  ok   hybrid: times prompt 1's answer changed in four requests: 2
+  ok   hybrid: the two starts give the same 14 answers: True
+  ok   main post's replays: MTP and suffix 10/15 against none 19/19; against MTP only 14/15 (Fisher p): ['0.01', '0.17']
+
+all checks agree with the post

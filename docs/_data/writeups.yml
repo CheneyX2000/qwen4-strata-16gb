@@ -1,9 +1,12 @@
 # The write-ups, listed side by side at the top of every page, in this order: the bar on the Pages site
-# (_includes/writeups.html) and the first line of README.md and quality.md (build_github_readme.py,
-# build_quality_page.py). url is the page on the site, file the same text in the repository.
+# (_includes/writeups.html) and the first line of README.md, quality.md and placement.md (build_github_readme.py,
+# build_quality_page.py, build_placement_page.py). url is the page on the site, file the same text in the repository.
 - url: /
   file: README.md
   label: "Speed, residency and determinism"
 - url: /quality.html
   file: quality.md
   label: "Quality: does NVFP4 make it dumber?"
+- url: /placement.html
+  file: placement.md
+  label: "Placement: same prompt, different answer"
