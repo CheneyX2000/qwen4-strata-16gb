@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recompute the corrected agent test of section 3 (December 19) from results.jsonl, and check the post's numbers.
+"""Recompute the agent numbers of sections 3 and 8 (December 19) from results.jsonl, and check them against the post.
 
 results.jsonl has one line per run of K concurrent agents, written by bench/agents2.py: label (the build or arm), pass,
 case (kK), wall seconds, and every request with its timings, token counts and reply text. Passes F1 and F2 use new
@@ -88,25 +88,27 @@ def identical_turns(lab):
     return f"{same} of {total}"
 
 
-print("Section 3, 'Agents (corrected December 19)': total seconds for 1 / 2 / 4 / 6 agents\n")
-print("| 1 / 2 / 4 / 6 agents, total seconds | " + " | ".join(n for _, n in BUILDS) + " |")
-print("|---|---|---|---|")
-rows = {"F": [], "O": []}
-for lab, _ in BUILDS:
-    rows["F"].append(" / ".join(fmt(mean_f(lab, k), 0) for k in KS))
-    rows["O"].append(" / ".join(fmt(wall(lab, "O", k), 0) for k in KS))
-print("| New conversations in every run (mean of two runs) | " + " | ".join(rows["F"]) + " |")
-print("| The old test, rerun the same evening | " + " | ".join(rows["O"]) + " |")
+print("Section 3, 'Agents': total seconds with new conversations in every run, the mean of passes F1 and F2\n")
+print("| Total seconds | 1 agent | 2 agents | 4 agents | 6 agents |")
+print("|---|---|---|---|---|")
+rows = {"F": {}, "O": {}}
+for lab, name in BUILDS:
+    rows["F"][lab] = [fmt(mean_f(lab, k), 0) for k in KS]
+    rows["O"][lab] = [fmt(wall(lab, "O", k), 0) for k in KS]
+    print(f"| {name} | " + " | ".join(rows["F"][lab]) + " |")
+print("\nSection 8, the replayed suite (pass O), total seconds for 1 / 2 / 4 / 6 agents:")
+for lab, name in BUILDS:
+    print(f"  {name:11} " + " / ".join(rows["O"][lab]))
 print("\nPer run (F1 / F2 / O):")
 for lab, name in BUILDS:
     print(f"  {name:11} " + "   ".join(f"k{k} " + " / ".join(f"{float(wall(lab, p, k)):.2f}" for p in ("F1", "F2", "O"))
                                       for k in KS))
 
 print("\nChecks against the post:")
-check("new conversations, Ultra / hybrid / Compact-v3", rows["F"],
-      ["32 / 35 / 66 / 100", "24 / 26 / 43 / 66", "28 / 31 / 56 / 84"])
-check("old test, Ultra / hybrid / Compact-v3", rows["O"],
-      ["30 / 29 / 48 / 57", "23 / 22 / 35 / 47", "24 / 27 / 40 / 47"])
+check("section 3, Ultra / hybrid / Compact-v3", [rows["F"][lab] for lab, _ in BUILDS],
+      [["32", "35", "66", "100"], ["24", "26", "43", "66"], ["28", "31", "56", "84"]])
+check("section 3, the hybrid is the fastest at every agent count",
+      all(mean_f("agN", k) < min(mean_f("agU", k), mean_f("agC", k)) for k in KS), True)
 for other, want in (("agU", "1.50–1.52"), ("agC", "1.27–1.31")):
     r = [mean_f(other, k) / mean_f("agN", k) for k in (4, 6)]
     check(f"{dict(BUILDS)[other]} time / hybrid time at 4–6 agents", f"{fmt(min(r), 2)}–{fmt(max(r), 2)}", want)
@@ -125,13 +127,15 @@ for lab, name in BUILDS:
     print(f"  ({name}: the first run's 1-agent case reads {extra:,} more prompt tokens than the second's)")
 check("the first run's 1-agent case also reads the shared system prompt (over 15,000 more tokens, every build)",
       all(REC[(lab, "F1", 1)]["reread_tokens"] - REC[(lab, "F2", 1)]["reread_tokens"] > 15000 for lab, _ in BUILDS), True)
-check("pass O, repeated turns with the same reply: Ultra / Compact-v3 / hybrid",
+check("section 8, the replayed suite at 6 agents, seconds: Ultra / hybrid / Compact-v3",
+      [rows["O"][lab][-1] for lab, _ in BUILDS], ["57", "47", "47"])
+check("section 8, pass O, repeated turns with the same reply: Ultra / Compact-v3 / hybrid",
       [identical_turns(l) for l in ("agU", "agC", "agN")], ["28 of 28", "28 of 28", "3 of 28"])
 check("pass O, agents continuing a parked conversation at K = 2 / 4 / 6: Ultra",
       [reusing(REC[("agU", "O", k)]) for k in (2, 4, 6)], [[0], [0, 1], [0, 1, 2, 3]])
 check("the same for Compact-v3", [reusing(REC[("agC", "O", k)]) for k in (2, 4, 6)], [[0], [0, 1], [0, 1, 2, 3]])
 check("the same for the hybrid", [reusing(REC[("agN", "O", k)]) for k in (2, 4, 6)], [[], [], [0]])
-check("the hybrid's arms: repeated turns with the same reply, M1 / M2 / M3",
+check("section 8, the hybrid's arms: repeated turns with the same reply, M1 / M2 / M3",
       [identical_turns(l) for l in ("agM1", "agM2", "agM3")], ["0 of 12", "0 of 12", "12 of 12"])
 check("M3 (--deterministic) continues parked conversations as Ultra does, at K = 2 / 4",
       [reusing(REC[("agM3", "O", k)]) for k in (2, 4)], [[0], [0, 1]])

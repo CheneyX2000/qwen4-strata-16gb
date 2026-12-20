@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""agents2.py - the agent test of section 3, corrected (December 19).
+"""agents2.py - the agent test of sections 3 and 8 (December 19).
 
 hammer_bench.py's agent suite runs K = 1, 2, 4, 6 concurrent agents in one server process with fixed seeds, so every K
 run repeats the earlier runs' agents prompt for prompt until a reply differs. A build whose greedy replies repeat within
