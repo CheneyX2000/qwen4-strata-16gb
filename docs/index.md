@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: plain
 title: "What limits Qwen4-35B-A3B on a 16 GB Blackwell card in Strata: residency, bit width, and three settings for determinism"
 description: "On an RTX 5060 Ti 16 GB, swapping Ultra's routed experts for RadixArk's NVFP4 experts makes Qwen4-35B-A3B decode 1.42–1.74× as fast, with no measurable quality difference; on .strata tiers, byte-identical answers across restarts need three settings."
 image:

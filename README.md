@@ -1,3 +1,5 @@
+**Write-ups:** **Speed, residency and determinism** (this page) · [Quality: does NVFP4 make it dumber?](quality.md)
+
 # What limits Qwen4-35B-A3B on a 16 GB Blackwell card in Strata: residency, bit width, and three settings for determinism
 
 *December 2026. One machine with an RTX 5060 Ti 16 GB; Strata 0.2.31 and 0.2.33, and the engine of 0.2.34 (engines 0.1.79, 0.1.83 and 0.1.84).*

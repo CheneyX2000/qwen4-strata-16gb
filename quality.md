@@ -1,3 +1,5 @@
+**Write-ups:** [Speed, residency and determinism](README.md) · **Quality: does NVFP4 make it dumber?** (this page)
+
 # Does NVFP4 make Qwen4-35B-A3B dumber? 2,869 paired questions against a 6-bit reference on a 16 GB RTX 5060 Ti
 
 *December 2026. One machine with an RTX 5060 Ti 16 GB; Strata 0.2.31 (engine 0.1.79) for the task scores, engine 0.1.83 for the replication and the per-token measurements. Every number from our runs in sections 2–7 is re-derived by `check_claims_b.py` from the data of section 10.*

@@ -7,10 +7,20 @@
     <title>{{ page.title | escape }}</title>
 {% seo title=false %}
     <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
+    <style>
+      .writeups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 12px;
+                  border: 1px solid #e1e4e8; border-radius: 6px; background: #f6f8fa; font-size: 14px; line-height: 20px; }
+      .writeups-label { margin-right: 4px; color: #586069; font-weight: 600; }
+      .writeup { padding: 3px 12px; border: 1px solid #79b8ff; border-radius: 999px; background: #fff; font-weight: 600; }
+      .markdown-body a.writeup { color: #0366d6; text-decoration: none; }
+      .markdown-body a.writeup:hover { border-color: #0366d6; background: #f1f8ff; }
+      .writeup.current { border-color: #0366d6; background: #0366d6; color: #fff; }
+    </style>
     {% include head-custom.html %}
   </head>
   <body>
     <div class="container-lg px-3 my-5 markdown-body">
+      {% include writeups.html %}
       {{ content }}
 
       {% if site.github.private != true and site.github.license %}
@@ -24,6 +34,7 @@
   </body>
 </html>
 {% comment %}
-The Primer theme's default layout, for pages other than the home page, without two things the theme adds there: the
-site title as a heading above the page, and the site title after the page title in the tab. Written for quality.md.
+The Primer theme's default layout without two things the theme adds: the site title as a heading above the page, and
+the site title after the page title in the tab. Instead, the bar of write-ups (_includes/writeups.html) opens each
+page. Both pages use it.
 {% endcomment %}

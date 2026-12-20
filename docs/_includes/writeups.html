@@ -1,0 +1,14 @@
+<nav class="writeups" aria-label="Write-ups">
+  <span class="writeups-label">Write-ups</span>
+  {%- for w in site.data.writeups %}
+  {%- if page.url == w.url %}
+  <span class="writeup current" aria-current="page">{{ w.label }}</span>
+  {%- else %}
+  <a class="writeup" href="{{ w.url | relative_url }}">{{ w.label }}</a>
+  {%- endif %}
+  {%- endfor %}
+</nav>
+{% comment %}
+The write-ups side by side at the top of each page (layout plain), the current one filled in. The list is
+_data/writeups.yml; the style is in the layout's head.
+{% endcomment %}
