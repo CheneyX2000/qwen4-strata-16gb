@@ -86,7 +86,7 @@ image:
 
 **一段话讲清草稿。** 一步只解码一个 token，GPU 大部分时间都在等显存，所以 Strata 用推测解码：一个便宜的起草器先猜接下来几个 token，模型在一步里把它们一起校验，只有当猜的正是模型本来就会选的 token 时才保留。这里起草的是 Qwen4 自带的多 token 预测头（MTP），还有两个从先前见过的文本里照抄后续的起草器（suffix 和查找）。一步里校验的 token 叫校验窗口：只开 MTP、`--spec 4` 时最多 4 个，开着 suffix 和查找草稿时最多 12 个。在精确算术下，草稿不可能改变答案，只改变出答案的快慢。
 
-**但它改变了每一步的形状。** 窗口里每个 token 在每一层都要用 8 个专家，所以一个 12 token 的步骤在同一层可能同时需要多达 96 个专家，其中一些不在缓存里。确定性模式下，Strata 把未命中的专家经 PCIe 拷进一组固定的 GPU 暂存位，每层 16 个（引擎 [verify.hpp](https://github.com/Niko1221/Strata/blob/v0.2.35/engine/include/strata/core/verify.hpp) 里的 `kStagingBlobs`），找不到空位的未命中专家就在 CPU 上算。1 个 token 的步骤最多要 8 个暂存位，2 个 token 的最多 16 个，所以永远不会溢出。更长的窗口就可能溢出。
+**但它改变了每一步的形状。** 窗口里每个 token 在每一层都要用 8 个专家，所以一个 12 token 的步骤在同一层可能同时需要多达 96 个专家，其中一些不在缓存里。确定性模式下，Strata 把未命中的专家经 PCIe 拷进一组固定的 GPU 暂存位，每层 16 个（引擎 [verify.hpp](https://github.com/Niko1221/Strata/blob/v0.2.35/engine/include/strata/core/verify.hpp) 里的 `kStagingBlobs`），找不到空位的未命中专家就在 CPU 上算。1 个 token 的步骤最多要 8 个暂存位，2 个 token 的最多 16 个，所以永远不会溢出。更长的窗口就可能溢出。社区一个关于批量解码的 PR（[#10198](https://github.com/Niko1221/Strata/pull/10198)）也写到了每层 16 个未命中的上限：那里有个专家从第 17 个未命中挪到第 13 个，就从 CPU 换到了 GPU 上算，而两种设备的舍入可能不同。
 
 **检验。** 我们把一份用户报告（[#9547](https://github.com/Niko1221/Strata/issues/9547)）里的请求序列发给同一个进程，每个设置全新启动：两个编程提示，各自先发两次，插一个不同的短提示，再发第三次；然后思考提示发两次，一段 3,732 token 的文档，再把三个提示各发一轮，一共 14 个请求。一个字母代表那个提示的一个答案，字母相同就是逐字节相同。先看 Ultra：
 
