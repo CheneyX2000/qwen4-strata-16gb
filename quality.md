@@ -1,4 +1,8 @@
-**Write-ups:** [Speed, residency and determinism](README.md) · **Quality: does NVFP4 make it dumber?** (this page) · [Placement: same prompt, different answer](placement.md)
+**Three write-ups from one 16 GB card**
+
+1. **[Speed, residency and determinism](README.md)**: what limits Qwen4-35B-A3B on a 16 GB card, why the NVFP4 hybrid is faster, and how to make answers repeat
+2. **Quality: does NVFP4 make it dumber?** (you are reading it): 2,869 paired questions from nine benchmarks, scored against a 6-bit reference
+3. **[Placement: same prompt, different answer](placement.md)**: where an expert runs can change the answer, and what that means for determinism, drafting and benchmarks
 
 # Does NVFP4 make Qwen4-35B-A3B dumber? 2,869 paired questions against a 6-bit reference on a 16 GB RTX 5060 Ti
 
@@ -177,3 +181,10 @@ It does not include the model files, the harness that ran the benchmarks, or the
 ## License
 
 The scripts are under the Apache License 2.0 ([LICENSE](LICENSE)). This text, the data and the figures are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [quality/README.md](quality/README.md#not-included) lists what is not included.
+
+---
+
+**Read next**
+
+- **[Speed, residency and determinism](README.md)**: what limits Qwen4-35B-A3B on a 16 GB card, why the NVFP4 hybrid is faster, and how to make answers repeat
+- **[Placement: same prompt, different answer](placement.md)**: where an expert runs can change the answer, and what that means for determinism, drafting and benchmarks

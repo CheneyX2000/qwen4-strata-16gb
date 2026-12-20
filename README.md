@@ -1,4 +1,8 @@
-**Write-ups:** **Speed, residency and determinism** (this page) · [Quality: does NVFP4 make it dumber?](quality.md) · [Placement: same prompt, different answer](placement.md)
+**Three write-ups from one 16 GB card**
+
+1. **Speed, residency and determinism** (you are reading it): what limits Qwen4-35B-A3B on a 16 GB card, why the NVFP4 hybrid is faster, and how to make answers repeat
+2. **[Quality: does NVFP4 make it dumber?](quality.md)**: 2,869 paired questions from nine benchmarks, scored against a 6-bit reference
+3. **[Placement: same prompt, different answer](placement.md)**: where an expert runs can change the answer, and what that means for determinism, drafting and benchmarks
 
 # What limits Qwen4-35B-A3B on a 16 GB Blackwell card in Strata: residency, bit width, and three settings for determinism
 
@@ -190,7 +194,7 @@ At the default slot count, 91% of the experts the short prompt uses are resident
 **The hybrid is not affected.** Its NVFP4 experts do not use the Q4S kernel: with slot counts 250 apart it still gave 40 of 40 identical answers. Two notes for it:
 
 - In default mode, a share of 0 alone makes the CLI bit-identical, but in the server 13 of 20 answers still differed between two starts. Keep `--deterministic`.
-- Replaying recorded agent turns in the same process diverged: 10 of 15 turns were identical with MTP and suffix drafts, 14 of 15 with MTP only, and 19 of 19 with no drafting; after a restart, 15 of 15 in every case. Fewer turns matched with drafting (10 against 19 of 19; Fisher p ≈ 0.01), but these counts do not single out one drafter (10 against 14 of 15: p ≈ 0.17). Replay in a fresh process.
+- Replaying recorded agent turns in the same process diverged: 10 of 15 turns were identical with MTP and suffix drafts, 14 of 15 with MTP only, and 19 of 19 with no drafting; after a restart, 15 of 15 in every case. Fewer turns matched with drafting (10 against 19 of 19; Fisher p ≈ 0.01). The [placement post](placement.md) shows why (section 4): a verify step that checks more than 2 tokens can need more than deterministic mode's 16 PCIe slots per layer, and the missed experts that find no slot run on the CPU, where the hybrid's NVFP4 experts round differently. Replay in a fresh process, or keep the window at 2 tokens.
 
 **How we got there, wrong turns included.** We first blamed the launcher's adaptation cadence, because two starts with the old cadence repeated; they had simply landed on the same slot count. Next we suspected that the CPU and the GPU round differently, but a missed expert gave the same bits on both. The slot bisection then pointed at the prompt. We first suspected llama.cpp's MMQ kernels, which this engine build does not include, and the source then gave the 32-row switch. The two switches and the offline replay confirmed it, and the server runs confirmed the fix.
 
@@ -223,6 +227,7 @@ On this card that costs a third of Ultra's deterministic decode. The same 20 que
 
 - On 0.2.34, `STRATA_REPEATABLE=1` can stand in for `--deterministic --pcie-frac 0`, but set the share to 0 by hand anyway. We tested it at a fixed slot count without `GROUP_GATHER=0`; the combination with `GROUP_GATHER=0` is untested.
 - Drafting does not change the answers under this recipe: Ultra gave the same 20 answers with no drafting, with the Control's MTP flags and with our tuned ones (section 7).
+- Within one server process, the hybrid also needs its verify window at 2 tokens or less: add `--spec 2 --suffix-draft 0 --lookup-max-t 0`, or turn drafting off. Longer windows can send missed experts to the CPU, where the hybrid's answers change ([placement post](placement.md), section 4).
 - All of this is for one request at a time. Parallel chats can still differ, as `STRATA_REPEATABLE`'s own start line says.
 - Different recipes give different answers, each of them repeatable: with and without `GROUP_GATHER=0`, 0 of 20 answers matched. Compare runs only within one recipe.
 - Tested on this machine only. Not on AMD, where the HIP tile uses the same 32-row test.
@@ -261,7 +266,7 @@ With our own launcher config (section 1; engine 0.1.83, December 17; default mod
 ## 8. Smaller findings
 
 - **`--vision cpu` is ignored** ([#9816](https://github.com/Niko1221/Strata/issues/9816)). Moving the picture reader to the CPU through the install config frees 200–470 expert slots for Ultra on this card.
-- **Replaying the same agent conversations favours builds that repeat themselves.** Our benchmark script's agent suite sends the same conversations at every agent count, in one server process. Ultra and Compact-v3 gave the same greedy replies again (in 28 of 28 repeated turns), so they continued the conversations parked at the earlier counts and re-read almost nothing; the hybrid's replies mostly differed (3 of 28), so it re-read each conversation from the first reply that differed. In the same server processes as section 3's agent table, this suite took Ultra 57 s, the hybrid 47 s and Compact-v3 47 s at 6 agents, against 100, 66 and 84 s with new conversations. With `--deterministic` the hybrid repeated too (12 of 12, with the CPU share at 0 and the suffix and lookup drafters off; the same settings without `--deterministic` gave 0 of 12). The agent comparisons in sections 4 and 7 and in the next item use this suite. The [placement post](placement.md) traces why the hybrid's replies differ: it repeats them only with its missed experts on the GPU.
+- **Replaying the same agent conversations favours builds that repeat themselves.** Our benchmark script's agent suite sends the same conversations at every agent count, in one server process. Ultra and Compact-v3 gave the same greedy replies again (in 28 of 28 repeated turns), so they continued the conversations parked at the earlier counts and re-read almost nothing; the hybrid's replies mostly differed (3 of 28), so it re-read each conversation from the first reply that differed. In the same server processes as section 3's agent table, this suite took Ultra 57 s, the hybrid 47 s and Compact-v3 47 s at 6 agents, against 100, 66 and 84 s with new conversations. With `--deterministic` the hybrid repeated these turns too (12 of 12, with the CPU share at 0 and the suffix and lookup drafters off; the same settings without `--deterministic` gave 0 of 12), though in another request sequence the same settings still changed answers within one process. The agent comparisons in sections 4 and 7 and in the next item use this suite. The [placement post](placement.md) traces why the hybrid's replies differ: it repeats them only while none of its missed experts runs on the CPU, and drafting can send some there even in deterministic mode.
 - **`--prefill auto` is slower under agent load.** Fresh prompts were 23–38% faster, but six agents that share an 18K-token system prompt took 17–22% longer in the replayed agent suite (0.1.79): larger chunks moved the checkpoints past the shared prefix. The root cause is [#7919](https://github.com/Niko1221/Strata/issues/7919): Qwen4's short effort system turn keeps the root checkpoint from being taken. [PR #9729](https://github.com/Niko1221/Strata/pull/9729) should fix it. Check micro-benchmark wins under agent load.
 - **Shared system prompts are not reused across conversations** (#7919). System prompts of 3.5K and 9K tokens were "0 reused" every time on 0.1.83. Pinning one with `strata_prefix` brings the first token down to 0.12 s at 3.5K tokens, and to 0.26–0.30 s at 149K.
 - **Conversations parked in RAM do not survive a restart.** This is documented, and proposals exist ([#6936](https://github.com/Niko1221/Strata/issues/6936) with [PR #6937](https://github.com/Niko1221/Strata/pull/6937), [PR #9992](https://github.com/Niko1221/Strata/pull/9992)). After a restart, a 149K-token chat is read again in 42 s, a 223K-token one in 67 s.
@@ -283,7 +288,7 @@ Everything is in this repository, and [REPRODUCE.md](REPRODUCE.md) says how to u
 - The start line and environment of every run, every engine line quoted here with its source, and section 7's request lines with a script that recomputes its first table.
 - For the agent runs of sections 3 and 8: the script, every request with its reply and timings, and a script that recomputes their numbers.
 - For section 9: the per-item results, judge verdicts and per-token table behind the [companion post](quality.md), and a script that recomputes its numbers, in `quality/`.
-- For the [placement post](placement.md): its agent runs, decode runs and request sequence, the engine's line for every request of its agent runs, and a script that recomputes its numbers, in `placement/`.
+- For the [placement post](placement.md): its agent runs, decode runs and request sequences, the engine's line for every request of them, and a script that recomputes its numbers, in `placement/`.
 
 It does not include weights, Strata's own tools, C-Eval's questions or answers, or the scripts that drove our runs.
 
@@ -308,3 +313,10 @@ It does not include weights, Strata's own tools, C-Eval's questions or answers, 
 ## License
 
 The scripts (`*.py`, `*.sh`) are under the Apache License 2.0 ([LICENSE](LICENSE)). This text and everything else here, the data, logs and figures, are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [REPRODUCE.md](REPRODUCE.md#license) lists what is not included and under whose terms.
+
+---
+
+**Read next**
+
+- **[Quality: does NVFP4 make it dumber?](quality.md)**: 2,869 paired questions from nine benchmarks, scored against a 6-bit reference
+- **[Placement: same prompt, different answer](placement.md)**: where an expert runs can change the answer, and what that means for determinism, drafting and benchmarks

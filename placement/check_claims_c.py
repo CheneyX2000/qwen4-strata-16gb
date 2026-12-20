@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Re-derive the numbers of the placement post (blog C) that come from the agent runs of December 19 and from the
-request sequence of December 20.
+request sequences of December 20.
 
     python3 -I check_claims_c.py
 
@@ -14,12 +14,18 @@ Arms: agM1 the hybrid with STRATA_PREFILL_CPU_SHARE=0; agM2 also the suffix and 
 --deterministic; agM4 share 0 and --adapt-every 0; agM5 share 0 and --deterministic with the drafters on; agM6 share 0
 and --pcie-frac 1; agM7 share 0 and --pcie-frac 0. Engine 0.1.83, one fresh start each.
 
-d9547-replays.jsonl (window d9547, engine 0.1.84): the same 14 requests in one process per start, one at a time,
-temperature 0, answers by hash. Settings: ultra-default (the launcher's Ultra config: CPU share auto, no
---deterministic); ultra-det (--deterministic --pcie-frac 0, CPU share 0); ultra-recipe (ultra-det plus
-STRATA_PREFILL_GROUP_GATHER=0; two starts); ultra-recipe-mtp-only (--suffix-draft 0 --lookup-max-t 0);
-ultra-recipe-no-drafting (also without --mtp); hybrid-det (the NVFP4 hybrid, --deterministic, CPU share 0);
-hybrid-det-mtp-only (hybrid-det with --suffix-draft 0 --lookup-max-t 0).
+d9547-replays.jsonl (windows d9547, d9547h, d9547s and d9547t, engine 0.1.84): the same 14 requests in one process
+per start, one at a time, temperature 0, answers by hash, with decode time. Settings: ultra-default (the launcher's
+Ultra config: CPU share auto, no --deterministic); ultra-det (--deterministic --pcie-frac 0, CPU share 0); ultra-recipe
+(ultra-det plus STRATA_PREFILL_GROUP_GATHER=0; two starts); ultra-recipe-mtp-only (--suffix-draft 0 --lookup-max-t 0);
+ultra-recipe-no-drafting (also without --mtp); hybrid-det (the NVFP4 hybrid, --deterministic, CPU share 0, MTP with
+--spec 4 and the suffix and lookup drafters); hybrid-det-mtp-only (hybrid-det with --suffix-draft 0 --lookup-max-t 0);
+hybrid-det-frozen (hybrid-det with --adapt-every 0); hybrid-det-mtp2 (hybrid-det with --spec 2); hybrid-det-mtp2-frozen
+(that with --adapt-every 0); hybrid-det-mtp2-only-frozen (that with --suffix-draft 0 --lookup-max-t 0);
+hybrid-det-no-drafting (without --mtp, --suffix-draft 0 --lookup-max-t 0) and hybrid-det-no-drafting-frozen (that
+with --adapt-every 0). d9547-engine-lines.txt has each start's engine lines: the start line, the deterministic-mode
+line, the verify window and one cache line per request; lookups minus hits on that line are the missed experts that
+were not read over PCIe, which run on the CPU.
 """
 import json
 import math
@@ -97,7 +103,7 @@ KS = (1, 2, 4, 6)
 fmean = {(lab, k): (F(REC[(lab, "F1", k)]["wall"]) + F(REC[(lab, "F2", k)]["wall"])) / 2 for lab, _ in BUILDS for k in KS}
 owall = {(lab, k): F(REC[(lab, "O", k)]["wall"]) for lab, _ in BUILDS for k in KS}
 
-print("Section 1 and TL;DR: the agent suite, new conversations against replayed ones")
+print("Section 5 and TL;DR: the agent suite, new conversations against replayed ones")
 check("new conversations, seconds, Ultra / hybrid / Compact-v3",
       [" / ".join(fmt(fmean[(lab, k)]) for k in KS) for lab, _ in BUILDS],
       ["32 / 35 / 66 / 100", "24 / 26 / 43 / 66", "28 / 31 / 56 / 84"])
@@ -120,7 +126,7 @@ check("Ultra at 6 agents: prompt tokens re-read, replayed / new conversations (t
       [f"{REC[('agU', 'O', 6)]['reread_tokens']:,}", f"{int(rnd(reread_f / 100)) * 100:,}"], ["44,165", "132,800"])
 check("hybrid at 6 agents, replayed: prompt tokens re-read", f"{REC[('agN', 'O', 6)]['reread_tokens']:,}", "78,111")
 
-print("\nSections 2 and 4: where the hybrid's experts ran (engine lines)")
+print("\nSections 1 and 3: where the hybrid's experts ran (engine lines)")
 blocks = {}
 for blk in open(os.path.join(HERE, "engine-lines.txt"), encoding="utf-8").read().split("=== ")[1:]:
     blocks[blk.split(" ", 1)[0]] = blk
@@ -172,7 +178,7 @@ check("--adapt-every 0: repeated agents that differed from their first reply on"
 check("deterministic mode's start line: every missed expert on the GPU",
       all("every missed expert is computed on the GPU" in blocks[l] for l in ("agM3", "agM5")), True)
 
-print("\nSection 4: decode, geometric mean of the five kinds, one run each (client tok/s, as the main post)")
+print("\nSection 3: decode, geometric mean of the five kinds, one run each (client tok/s, as the main post)")
 dec = {}
 for line in open(os.path.join(HERE, "decode-arms.jsonl"), encoding="utf-8"):
     r = json.loads(line)
@@ -184,7 +190,8 @@ check("default / --pcie-frac 1 / drafters off / --deterministic drafters off",
 check("change: --pcie-frac 1 against the default; deterministic against drafters off",
       [f"{fmt(100 * (g['agM6'] / g['agM1'] - 1))}%", f"{fmt(100 * (g['agM3'] / g['agM2'] - 1))}%"], ["-28%", "-27%"])
 
-print("\nSection 5: the request sequence of #9547 in one process (window d9547, engine 0.1.84)")
+print("\nSections 4 and 6 and TL;DR: the request sequence of #9547 in one process (windows d9547, d9547h, d9547s, "
+      "d9547t; engine 0.1.84)")
 SEQ = {}
 for line in open(os.path.join(HERE, "d9547-replays.jsonl"), encoding="utf-8"):
     r = json.loads(line)
@@ -200,7 +207,7 @@ for case in ("P1", "P2", "T"):  # one letter per distinct answer, in the order t
     for v in SEQ.values():
         for r in v:
             if r["case"] == case:
-                seen.setdefault(r["answer_sha1_16"], "ABCDEFGH"[len(seen)])
+                seen.setdefault(r["answer_sha1_16"], "ABCDEFGHIJ"[len(seen)])
     letters[case] = seen
 
 
@@ -213,9 +220,7 @@ for name, keys, post in (
         ("Ultra, --deterministic --pcie-frac 0, CPU share 0", [("ultra-det", 1)], "AAAA | AAAA | DDE"),
         ("the same plus GROUP_GATHER=0, two starts", [("ultra-recipe", 1), ("ultra-recipe", 2)], "AAAA | AAAA | AAA"),
         ("the same, MTP drafting only", [("ultra-recipe-mtp-only", 1)], "AAAA | AAAA | AAA"),
-        ("the same, no drafting", [("ultra-recipe-no-drafting", 1)], "AAAA | AAAA | AAA"),
-        ("Hybrid, --deterministic, CPU share 0", [("hybrid-det", 1)], "BBCD | BBBB | FFF"),
-        ("the same, suffix and lookup drafters off", [("hybrid-det-mtp-only", 1)], "BBCD | BBBB | FFF")):
+        ("the same, no drafting", [("ultra-recipe-no-drafting", 1)], "AAAA | AAAA | AAA")):
     check(f"{name}: prompt 1 x4 | prompt 2 x4 | thinking x3", sorted({seq_row(k) for k in keys}), [post])
 check("no drafting: draft tokens offered", sorted({r["drafts_offered"] for r in SEQ[("ultra-recipe-no-drafting", 1)]}), [0])
 p1 = [r for r in SEQ[("ultra-recipe", 1)] if r["case"] == "P1"]
@@ -228,10 +233,88 @@ det_t = [r for r in SEQ[("ultra-det", 1)] if r["case"] == "T"]
 check("without GROUP_GATHER=0: the thinking answer that changed is the one after the document",
       [r["answer_sha1_16"] == det_t[0]["answer_sha1_16"] for r in det_t] == [True, True, False]
       and order.index("L") < [i for i, c in enumerate(order) if c == "T"][2], True)
-h1 = [r["answer_sha1_16"] for r in SEQ[("hybrid-det", 1)] if r["case"] == "P1"]
-check("hybrid: times prompt 1's answer changed in four requests", sum(a != b for a, b in zip(h1, h1[1:])), 2)
-check("hybrid: the two starts give the same 14 answers",
+ENG = {}
+for block in open(os.path.join(HERE, "d9547-engine-lines.txt"), encoding="utf-8").read().split("\n=== ")[1:]:
+    head, _, body = block.partition("\n")
+    m = re.match(r"(\S+) \(start (\d+)\)$", head)
+    hl = [(int(h), int(lk)) for h, lk in re.findall(r"hit rate: [\d.]+% \((\d+) hits / (\d+) lookups\)", body)]
+    ENG[(m.group(1), int(m.group(2)))] = {"cpu": [lk - h for h, lk in hl], "body": body,
+                                          "window": sorted({int(w) for w in re.findall(r"verify: window up to (\d+) tokens", body)})}
+check("every start has its engine lines, one cache line per request",
+      sorted(ENG) == sorted(SEQ) and all(len(v["cpu"]) == 14 for v in ENG.values()), True)
+HYB = (("drafting on: MTP (--spec 4), suffix and lookup", ("hybrid-det", 1), "BBCD | BBBB | FFF", "0–12"),
+       ("MTP only (--spec 4)", ("hybrid-det-mtp-only", 1), "BBCD | BBBB | FFF", "0–12"),
+       ("drafting on, cache frozen", ("hybrid-det-frozen", 1), "EFFF | CCCD | GGG", "12–1,732"),
+       ("MTP at --spec 2, suffix and lookup on", ("hybrid-det-mtp2", 1), "BBBB | BBBB | FFF", "0"),
+       ("the same, cache frozen", ("hybrid-det-mtp2-frozen", 1), "BBBB | BBBB | HIH", "0–644"),
+       ("MTP only at --spec 2, cache frozen", ("hybrid-det-mtp2-only-frozen", 1), "BBBB | BBBB | FFF", "0"),
+       ("no drafting", ("hybrid-det-no-drafting", 1), "BBBB | BBBB | FFF", "0"),
+       ("no drafting, cache frozen", ("hybrid-det-no-drafting-frozen", 1), "BBBB | BBBB | FFF", "0"))
+
+
+def span(v):
+    return f"{min(v):,}" if min(v) == max(v) else f"{min(v):,}–{max(v):,}"
+
+
+for name, key, post_letters, post_cpu in HYB:
+    check(f"Hybrid, {name}: prompt 1 x4 | prompt 2 x4 | thinking x3", seq_row(key), post_letters)
+    check(f"Hybrid, {name}: misses run on the CPU, per request", span(ENG[key]["cpu"]), post_cpu)
+NODRAFT = [k for _, k, _, _ in HYB if "no-drafting" in k[0]]
+DRAFTED = [k for _, k, _, _ in HYB if "no-drafting" not in k[0]]
+check("hybrid rows: draft tokens offered, with drafting (each start) / without",
+      [all(sum(r["drafts_offered"] for r in SEQ[k]) > 0 for k in DRAFTED),
+       sorted({r["drafts_offered"] for k in NODRAFT for r in SEQ[k]})], [True, [0]])
+check("hybrid: the first two rows, two fresh starts, give the same 14 answers in the same order",
       [r["answer_sha1_16"] for r in SEQ[("hybrid-det", 1)]] == [r["answer_sha1_16"] for r in SEQ[("hybrid-det-mtp-only", 1)]], True)
+ref = {r["case"]: r["answer_sha1_16"] for r in SEQ[NODRAFT[0]]}
+first = {}
+for r in SEQ[("hybrid-det", 1)]:
+    first.setdefault(r["case"], r["answer_sha1_16"])
+check("hybrid without drafting: every answer repeats, cache adapting or frozen; they are the first row's first answers",
+      [all(r["answer_sha1_16"] == ref[r["case"]] for k in NODRAFT for r in SEQ[k]), ref == first], [True, True])
+check("MTP only at --spec 2, cache frozen: every answer is the one without drafting",
+      all(r["answer_sha1_16"] == ref[r["case"]] for r in SEQ[("hybrid-det-mtp2-only-frozen", 1)]), True)
+k2 = ("hybrid-det-mtp2-only-frozen", 1)
+check("MTP only at --spec 2, cache frozen: draft tokens offered, accepted",
+      [f"{sum(r['drafts_offered'] for r in SEQ[k2]):,}", f"{sum(r['drafts_accepted'] for r in SEQ[k2]):,}"],
+      ["2,801", "2,656"])
+fz = [r for r in SEQ[("hybrid-det-frozen", 1)] if r["case"] in ("P1", "P2", "T")]
+check("drafting on, cache frozen: answers in the table that differ from no drafting",
+      f"{sum(r['answer_sha1_16'] != ref[r['case']] for r in fz)} of {len(fz)}", "11 of 11")
+per = set()
+for k in NODRAFT:
+    routed = [int(x) for x in re.findall(r"of all (\d+) routed", ENG[k]["body"])]
+    per |= {Fraction(n, r["decode_tokens"] * 40) for n, r in zip(routed, SEQ[k])}
+check("section 1: routed experts per decoded token in each of the 40 layers (hybrid without drafting)",
+      sorted({int(x) if x.denominator == 1 else float(x) for x in per}), [8])
+check("deterministic mode's start line (every hybrid start): every missed expert is computed on the GPU",
+      all("every missed expert is computed on the GPU" in v["body"] for k, v in ENG.items() if k[0].startswith("hybrid")), True)
+ADAPT = [("hybrid-det", 1), ("hybrid-det-mtp-only", 1), ("hybrid-det-mtp2", 1)]
+FROZEN = [("hybrid-det-frozen", 1), ("hybrid-det-mtp2-frozen", 1), ("hybrid-det-mtp2-only-frozen", 1)]
+check("misses run on the CPU: the most in one request without drafting / drafting, cache adapting / drafting, frozen",
+      [max(max(ENG[k]["cpu"]) for k in NODRAFT), max(max(ENG[k]["cpu"]) for k in ADAPT),
+       f"{max(max(ENG[k]['cpu']) for k in FROZEN):,}"], [0, 12, "1,732"])
+pairs = [(c > 0, r["answer_sha1_16"] != ref[r["case"]]) for k in DRAFTED for r, c in zip(SEQ[k], ENG[k]["cpu"])]
+check("rows with drafting: requests with misses on the CPU whose answer differs from no drafting; requests without",
+      [f"{sum(m and d for m, d in pairs)} of {sum(m for m, _ in pairs)}",
+       f"{sum((not m) and d for m, d in pairs)} of {sum(not m for m, _ in pairs)}"], ["19 of 42", "0 of 42"])
+check("verify window, tokens at most: MTP alone at --spec 4 / with suffix and lookup / MTP alone at --spec 2 / "
+      "--spec 2 with suffix and lookup",
+      [ENG[("hybrid-det-mtp-only", 1)]["window"], ENG[("hybrid-det", 1)]["window"],
+       ENG[("hybrid-det-mtp2-only-frozen", 1)]["window"], ENG[("hybrid-det-mtp2", 1)]["window"]], [[4], [12], [2], [12]])
+
+
+def gm_decode(key):  # geometric mean over the requests of decode tokens per second
+    v = [r["decode_tokens"] * 1000 / r["decode_ms"] for r in SEQ[key]]
+    return math.exp(sum(math.log(x) for x in v) / len(v))
+
+
+hd, hn = gm_decode(("hybrid-det", 1)), gm_decode(("hybrid-det-no-drafting", 1))
+u = [gm_decode(("ultra-recipe", 1)), gm_decode(("ultra-recipe", 2))]
+check("hybrid in deterministic mode: decode without drafting against with (geometric means over the 14 requests)",
+      fmt(100 * (1 - hn / hd)) + "%", "38%")
+check("decode tok/s, geometric means: hybrid without drafting; Ultra with section 6's settings and drafting, two starts",
+      [fmt(hn), f"{fmt(min(u))}–{fmt(max(u))}"], ["78", "113–115"])
 
 
 def fisher(a, n1, c, n2):  # two-sided Fisher exact test for a/n1 against c/n2 identical

@@ -1,4 +1,4 @@
-Section 1 and TL;DR: the agent suite, new conversations against replayed ones
+Section 5 and TL;DR: the agent suite, new conversations against replayed ones
   ok   new conversations, seconds, Ultra / hybrid / Compact-v3: ['32 / 35 / 66 / 100', '24 / 26 / 43 / 66', '28 / 31 / 56 / 84']
   ok   replayed, seconds, Ultra / hybrid / Compact-v3: ['30 / 29 / 48 / 57', '23 / 22 / 35 / 47', '24 / 27 / 40 / 47']
   ok   seconds replaying took off the 6-agent time, Ultra / Compact-v3 / hybrid: ['43', '37', '20']
@@ -10,7 +10,7 @@ Section 1 and TL;DR: the agent suite, new conversations against replayed ones
   ok   Ultra at 6 agents: prompt tokens re-read, replayed / new conversations (to the hundred): ['44,165', '132,800']
   ok   hybrid at 6 agents, replayed: prompt tokens re-read: 78,111
 
-Sections 2 and 4: where the hybrid's experts ran (engine lines)
+Sections 1 and 3: where the hybrid's experts ran (engine lines)
   ok   hybrid runs: expert cache slots: 3,924–3,948
   ok   hybrid runs with an automatic PCIe share: its start: ['0.15']
   ok   default: routed experts in the cache / read over PCIe / missed, not read over PCIe: 89.2% / 0.6% / 10.2%
@@ -31,11 +31,11 @@ Sections 2 and 4: where the hybrid's experts ran (engine lines)
   ok   --adapt-every 0: repeated agents that differed from their first reply on: 2 of 3, first difference at turn [0]
   ok   deterministic mode's start line: every missed expert on the GPU: True
 
-Section 4: decode, geometric mean of the five kinds, one run each (client tok/s, as the main post)
+Section 3: decode, geometric mean of the five kinds, one run each (client tok/s, as the main post)
   ok   default / --pcie-frac 1 / drafters off / --deterministic drafters off: ['183.8', '131.6', '174.7', '127.1']
   ok   change: --pcie-frac 1 against the default; deterministic against drafters off: ['-28%', '-27%']
 
-Section 5: the request sequence of #9547 in one process (window d9547, engine 0.1.84)
+Sections 4 and 6 and TL;DR: the request sequence of #9547 in one process (windows d9547, d9547h, d9547s, d9547t; engine 0.1.84)
   ok   every start sends the same 14 requests: True
   ok   the sequence: prompt 1 four times with another prompt between the 2nd and 3rd, prompt 2 likewise, the thinking prompt twice, the document, then one more round: P1 P1 Q P1 P2 P2 Q P2 T T L P1 P2 T
   ok   the document, prompt tokens: 3,732
@@ -44,14 +44,40 @@ Section 5: the request sequence of #9547 in one process (window d9547, engine 0.
   ok   the same plus GROUP_GATHER=0, two starts: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | AAA']
   ok   the same, MTP drafting only: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | AAA']
   ok   the same, no drafting: prompt 1 x4 | prompt 2 x4 | thinking x3: ['AAAA | AAAA | AAA']
-  ok   Hybrid, --deterministic, CPU share 0: prompt 1 x4 | prompt 2 x4 | thinking x3: ['BBCD | BBBB | FFF']
-  ok   the same, suffix and lookup drafters off: prompt 1 x4 | prompt 2 x4 | thinking x3: ['BBCD | BBBB | FFF']
   ok   no drafting: draft tokens offered: [0]
   ok   Ultra: the second request reused ... of its ... prompt tokens: 38 of 43
   ok   Ultra's thinking prompt: draft tokens offered, first time / next two (same answer): ([579, 575, 575], 1)
   ok   without GROUP_GATHER=0: the thinking answer that changed is the one after the document: True
-  ok   hybrid: times prompt 1's answer changed in four requests: 2
-  ok   hybrid: the two starts give the same 14 answers: True
+  ok   every start has its engine lines, one cache line per request: True
+  ok   Hybrid, drafting on: MTP (--spec 4), suffix and lookup: prompt 1 x4 | prompt 2 x4 | thinking x3: BBCD | BBBB | FFF
+  ok   Hybrid, drafting on: MTP (--spec 4), suffix and lookup: misses run on the CPU, per request: 0–12
+  ok   Hybrid, MTP only (--spec 4): prompt 1 x4 | prompt 2 x4 | thinking x3: BBCD | BBBB | FFF
+  ok   Hybrid, MTP only (--spec 4): misses run on the CPU, per request: 0–12
+  ok   Hybrid, drafting on, cache frozen: prompt 1 x4 | prompt 2 x4 | thinking x3: EFFF | CCCD | GGG
+  ok   Hybrid, drafting on, cache frozen: misses run on the CPU, per request: 12–1,732
+  ok   Hybrid, MTP at --spec 2, suffix and lookup on: prompt 1 x4 | prompt 2 x4 | thinking x3: BBBB | BBBB | FFF
+  ok   Hybrid, MTP at --spec 2, suffix and lookup on: misses run on the CPU, per request: 0
+  ok   Hybrid, the same, cache frozen: prompt 1 x4 | prompt 2 x4 | thinking x3: BBBB | BBBB | HIH
+  ok   Hybrid, the same, cache frozen: misses run on the CPU, per request: 0–644
+  ok   Hybrid, MTP only at --spec 2, cache frozen: prompt 1 x4 | prompt 2 x4 | thinking x3: BBBB | BBBB | FFF
+  ok   Hybrid, MTP only at --spec 2, cache frozen: misses run on the CPU, per request: 0
+  ok   Hybrid, no drafting: prompt 1 x4 | prompt 2 x4 | thinking x3: BBBB | BBBB | FFF
+  ok   Hybrid, no drafting: misses run on the CPU, per request: 0
+  ok   Hybrid, no drafting, cache frozen: prompt 1 x4 | prompt 2 x4 | thinking x3: BBBB | BBBB | FFF
+  ok   Hybrid, no drafting, cache frozen: misses run on the CPU, per request: 0
+  ok   hybrid rows: draft tokens offered, with drafting (each start) / without: [True, [0]]
+  ok   hybrid: the first two rows, two fresh starts, give the same 14 answers in the same order: True
+  ok   hybrid without drafting: every answer repeats, cache adapting or frozen; they are the first row's first answers: [True, True]
+  ok   MTP only at --spec 2, cache frozen: every answer is the one without drafting: True
+  ok   MTP only at --spec 2, cache frozen: draft tokens offered, accepted: ['2,801', '2,656']
+  ok   drafting on, cache frozen: answers in the table that differ from no drafting: 11 of 11
+  ok   section 1: routed experts per decoded token in each of the 40 layers (hybrid without drafting): [8]
+  ok   deterministic mode's start line (every hybrid start): every missed expert is computed on the GPU: True
+  ok   misses run on the CPU: the most in one request without drafting / drafting, cache adapting / drafting, frozen: [0, 12, '1,732']
+  ok   rows with drafting: requests with misses on the CPU whose answer differs from no drafting; requests without: ['19 of 42', '0 of 42']
+  ok   verify window, tokens at most: MTP alone at --spec 4 / with suffix and lookup / MTP alone at --spec 2 / --spec 2 with suffix and lookup: [[4], [12], [2], [12]]
+  ok   hybrid in deterministic mode: decode without drafting against with (geometric means over the 14 requests): 38%
+  ok   decode tok/s, geometric means: hybrid without drafting; Ultra with section 6's settings and drafting, two starts: ['78', '113–115']
   ok   main post's replays: MTP and suffix 10/15 against none 19/19; against MTP only 14/15 (Fisher p): ['0.01', '0.17']
 
 all checks agree with the post

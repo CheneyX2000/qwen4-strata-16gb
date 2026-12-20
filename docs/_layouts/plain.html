@@ -8,13 +8,24 @@
 {% seo title=false %}
     <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
     <style>
-      .writeups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 12px;
-                  border: 1px solid #e1e4e8; border-radius: 6px; background: #f6f8fa; font-size: 14px; line-height: 20px; }
-      .writeups-label { margin-right: 4px; color: #586069; font-weight: 600; }
-      .writeup { padding: 3px 12px; border: 1px solid #79b8ff; border-radius: 999px; background: #fff; font-weight: 600; }
-      .markdown-body a.writeup { color: #0366d6; text-decoration: none; }
-      .markdown-body a.writeup:hover { border-color: #0366d6; background: #f1f8ff; }
-      .writeup.current { border-color: #0366d6; background: #0366d6; color: #fff; }
+      .series { margin: 0 0 32px; padding: 16px 20px; border: 1px solid #d1d5da; border-radius: 8px; background: #f6f8fa; }
+      .series-end { margin: 48px 0 0; }
+      .markdown-body .series-head { margin: 0 0 8px; color: #24292e; font-size: 18px; font-weight: 600; line-height: 1.4; }
+      .markdown-body .series-list { margin: 0; padding-left: 0; list-style: none; }
+      .markdown-body .series-item { margin: 0; padding: 8px 12px; border-left: 4px solid transparent; border-radius: 6px; }
+      .markdown-body .series-item + .series-item { margin-top: 4px; }
+      .markdown-body .series-item.current { border-left-color: #0366d6; background: #fff; }
+      .series-title { font-size: 19px; font-weight: 600; line-height: 1.4; }
+      .markdown-body a.series-title { color: #0366d6; }
+      .series-here { display: inline-block; margin-left: 10px; padding: 0 8px; border-radius: 999px; background: #0366d6;
+                     color: #fff; font-size: 12px; font-weight: 600; line-height: 20px; vertical-align: 2px; }
+      .series-blurb { display: block; margin-top: 2px; color: #586069; font-size: 15px; line-height: 1.45; }
+      @media (max-width: 544px) {
+        .series { padding: 12px 14px; }
+        .markdown-body .series-item { padding: 6px 10px; }
+        .series-title { font-size: 17px; }
+        .series-blurb { font-size: 14px; }
+      }
     </style>
     {% include head-custom.html %}
   </head>
@@ -22,6 +33,7 @@
     <div class="container-lg px-3 my-5 markdown-body">
       {% include writeups.html %}
       {{ content }}
+      {% include writeups.html place="end" %}
 
       {% if site.github.private != true and site.github.license %}
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
@@ -35,6 +47,6 @@
 </html>
 {% comment %}
 The Primer theme's default layout without two things the theme adds: the site title as a heading above the page, and
-the site title after the page title in the tab. Instead, the bar of write-ups (_includes/writeups.html) opens each
-page. Both pages use it.
+the site title after the page title in the tab. Instead, the list of write-ups (_includes/writeups.html) opens
+each page, and the other two close it. Every page uses it.
 {% endcomment %}

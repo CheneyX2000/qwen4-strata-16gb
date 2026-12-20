@@ -1,14 +1,29 @@
-<nav class="writeups" aria-label="Write-ups">
-  <span class="writeups-label">Write-ups</span>
+{%- if include.place == "end" %}
+<nav class="series series-end" aria-label="Read next">
+  <p class="series-head">Read next</p>
+  <ul class="series-list">
+  {%- for w in site.data.writeups %}
+  {%- unless page.url == w.url %}
+    <li class="series-item"><a class="series-title" href="{{ w.url | relative_url }}">{{ w.label }}</a><span class="series-blurb">{{ w.blurb }}</span></li>
+  {%- endunless %}
+  {%- endfor %}
+  </ul>
+</nav>
+{%- else %}
+<nav class="series" aria-label="Write-ups">
+  <p class="series-head">Three write-ups from one 16 GB card</p>
+  <ol class="series-list">
   {%- for w in site.data.writeups %}
   {%- if page.url == w.url %}
-  <span class="writeup current" aria-current="page">{{ w.label }}</span>
+    <li class="series-item current" aria-current="page"><span class="series-title">{{ w.label }}</span><span class="series-here">You are reading it</span><span class="series-blurb">{{ w.blurb }}</span></li>
   {%- else %}
-  <a class="writeup" href="{{ w.url | relative_url }}">{{ w.label }}</a>
+    <li class="series-item"><a class="series-title" href="{{ w.url | relative_url }}">{{ w.label }}</a><span class="series-blurb">{{ w.blurb }}</span></li>
   {%- endif %}
   {%- endfor %}
+  </ol>
 </nav>
+{%- endif %}
 {% comment %}
-The write-ups side by side at the top of each page (layout plain), the current one filled in. The list is
-_data/writeups.yml; the style is in the layout's head.
+The write-ups, one per line with a line on what each answers: all three at the top of each page (layout plain), this
+one marked; the other two at its end (place="end"). The list is _data/writeups.yml; the style is in the layout's head.
 {% endcomment %}

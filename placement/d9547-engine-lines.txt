@@ -1,0 +1,275 @@
+# Engine log lines of the request sequence of section 5 (windows d9547, d9547h, d9547s and d9547t, December 20,
+# engine 0.1.84), one block per start, named by its setting and start as in d9547-replays.jsonl: the start line, the
+# deterministic-mode line, the verify window, and one 'decode expert cache hit rate' line per request where the
+# engine prints one (the hybrid and Ultra's default config). '<n>:' is the line number in the start's engine log.
+# Home directories are shown as ~. Read by check_claims_c.py.
+
+=== ultra-default (start 1)
+2:[strata] 2026-12-20 00:50:47 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --pack ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/pack --native ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --native-dense-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_udef
+304:strata verify: window up to 12 tokens, 101.9 MiB of device buffers
+332:strata serve: decode expert cache hit rate: 80.7% (114191 hits / 141480 lookups); 1880 more read by the GPU over PCIe or from another GPU (1.3% of all 143360 routed)
+336:strata serve: decode expert cache hit rate: 84.4% (116196 hits / 137613 lookups); 1267 more read by the GPU over PCIe or from another GPU (0.9% of all 138880 routed)
+341:strata serve: decode expert cache hit rate: 45.3% (2494 hits / 5504 lookups); 256 more read by the GPU over PCIe or from another GPU (4.4% of all 5760 routed)
+345:strata serve: decode expert cache hit rate: 83.4% (114445 hits / 137159 lookups); 1401 more read by the GPU over PCIe or from another GPU (1.0% of all 138560 routed)
+349:strata serve: decode expert cache hit rate: 74.5% (104498 hits / 140180 lookups); 2540 more read by the GPU over PCIe or from another GPU (1.8% of all 142720 routed)
+353:strata serve: decode expert cache hit rate: 74.7% (102862 hits / 137740 lookups); 2420 more read by the GPU over PCIe or from another GPU (1.7% of all 140160 routed)
+358:strata serve: decode expert cache hit rate: 56.0% (3125 hits / 5578 lookups); 182 more read by the GPU over PCIe or from another GPU (3.2% of all 5760 routed)
+362:strata serve: decode expert cache hit rate: 73.9% (101685 hits / 137623 lookups); 2537 more read by the GPU over PCIe or from another GPU (1.8% of all 140160 routed)
+368:strata serve: decode expert cache hit rate: 76.9% (157955 hits / 205334 lookups); 2026 more read by the GPU over PCIe or from another GPU (1.0% of all 207360 routed)
+372:strata serve: decode expert cache hit rate: 79.2% (160957 hits / 203103 lookups); 1377 more read by the GPU over PCIe or from another GPU (0.7% of all 204480 routed)
+377:strata serve: decode expert cache hit rate: 54.3% (27879 hits / 51373 lookups); 1427 more read by the GPU over PCIe or from another GPU (2.7% of all 52800 routed)
+382:strata serve: decode expert cache hit rate: 78.1% (106651 hits / 136518 lookups); 2042 more read by the GPU over PCIe or from another GPU (1.5% of all 138560 routed)
+386:strata serve: decode expert cache hit rate: 72.1% (98570 hits / 136640 lookups); 2560 more read by the GPU over PCIe or from another GPU (1.8% of all 139200 routed)
+391:strata serve: decode expert cache hit rate: 77.1% (162278 hits / 210358 lookups); 2122 more read by the GPU over PCIe or from another GPU (1.0% of all 212480 routed)
+
+=== ultra-det (start 1)
+2:[strata] 2026-12-20 00:52:00 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --pack ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/pack --native ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --native-dense-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pcie-frac 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_udet
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+6:strata: deterministic mode: --pcie-frac 0.00 is kept, so a missed expert may still run on the CPU and the answers may not repeat exactly
+304:strata verify: window up to 12 tokens, 101.9 MiB of device buffers
+330:strata serve: decode expert cache hit rate: 79.7% (110438 hits / 138560 lookups)
+333:strata serve: decode expert cache hit rate: 83.6% (115872 hits / 138560 lookups)
+337:strata serve: decode expert cache hit rate: 43.2% (2490 hits / 5760 lookups)
+341:strata serve: decode expert cache hit rate: 82.6% (114446 hits / 138560 lookups)
+345:strata serve: decode expert cache hit rate: 73.1% (102187 hits / 139840 lookups)
+349:strata serve: decode expert cache hit rate: 73.3% (101860 hits / 138880 lookups)
+353:strata serve: decode expert cache hit rate: 54.2% (3120 hits / 5760 lookups)
+357:strata serve: decode expert cache hit rate: 72.5% (100947 hits / 139200 lookups)
+363:strata serve: decode expert cache hit rate: 77.7% (159850 hits / 205760 lookups)
+367:strata serve: decode expert cache hit rate: 80.5% (164699 hits / 204480 lookups)
+372:strata serve: decode expert cache hit rate: 52.9% (28599 hits / 54080 lookups)
+377:strata serve: decode expert cache hit rate: 76.9% (106594 hits / 138560 lookups)
+381:strata serve: decode expert cache hit rate: 70.8% (98358 hits / 138880 lookups)
+385:strata serve: decode expert cache hit rate: 77.6% (165925 hits / 213760 lookups)
+
+=== ultra-recipe (start 1)
+2:[strata] 2026-12-20 00:46:19 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --pack ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/pack --native ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --native-dense-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pcie-frac 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_urec
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+6:strata: deterministic mode: --pcie-frac 0.00 is kept, so a missed expert may still run on the CPU and the answers may not repeat exactly
+304:strata verify: window up to 12 tokens, 101.9 MiB of device buffers
+330:strata serve: decode expert cache hit rate: 79.7% (110448 hits / 138560 lookups)
+333:strata serve: decode expert cache hit rate: 83.6% (115871 hits / 138560 lookups)
+337:strata serve: decode expert cache hit rate: 43.4% (2498 hits / 5760 lookups)
+341:strata serve: decode expert cache hit rate: 82.6% (114436 hits / 138560 lookups)
+345:strata serve: decode expert cache hit rate: 73.2% (102300 hits / 139840 lookups)
+349:strata serve: decode expert cache hit rate: 73.4% (101954 hits / 138880 lookups)
+353:strata serve: decode expert cache hit rate: 54.4% (3131 hits / 5760 lookups)
+357:strata serve: decode expert cache hit rate: 72.6% (101061 hits / 139200 lookups)
+363:strata serve: decode expert cache hit rate: 77.4% (199788 hits / 258240 lookups)
+367:strata serve: decode expert cache hit rate: 79.3% (203782 hits / 256960 lookups)
+372:strata serve: decode expert cache hit rate: 52.3% (28596 hits / 54720 lookups)
+376:strata serve: decode expert cache hit rate: 76.9% (106590 hits / 138560 lookups)
+380:strata serve: decode expert cache hit rate: 70.8% (98378 hits / 138880 lookups)
+384:strata serve: decode expert cache hit rate: 77.3% (198592 hits / 256960 lookups)
+
+=== ultra-recipe (start 2)
+2:[strata] 2026-12-20 00:55:34 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --pack ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/pack --native ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --native-dense-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pcie-frac 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_urec2
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+6:strata: deterministic mode: --pcie-frac 0.00 is kept, so a missed expert may still run on the CPU and the answers may not repeat exactly
+304:strata verify: window up to 12 tokens, 101.9 MiB of device buffers
+330:strata serve: decode expert cache hit rate: 79.7% (110438 hits / 138560 lookups)
+333:strata serve: decode expert cache hit rate: 83.6% (115872 hits / 138560 lookups)
+337:strata serve: decode expert cache hit rate: 43.2% (2490 hits / 5760 lookups)
+341:strata serve: decode expert cache hit rate: 82.6% (114446 hits / 138560 lookups)
+345:strata serve: decode expert cache hit rate: 73.1% (102187 hits / 139840 lookups)
+349:strata serve: decode expert cache hit rate: 73.3% (101860 hits / 138880 lookups)
+353:strata serve: decode expert cache hit rate: 54.2% (3120 hits / 5760 lookups)
+357:strata serve: decode expert cache hit rate: 72.5% (100947 hits / 139200 lookups)
+363:strata serve: decode expert cache hit rate: 77.3% (199503 hits / 258240 lookups)
+367:strata serve: decode expert cache hit rate: 79.2% (203491 hits / 256960 lookups)
+372:strata serve: decode expert cache hit rate: 52.3% (28603 hits / 54720 lookups)
+376:strata serve: decode expert cache hit rate: 76.9% (106605 hits / 138560 lookups)
+380:strata serve: decode expert cache hit rate: 70.8% (98273 hits / 138880 lookups)
+384:strata serve: decode expert cache hit rate: 77.2% (198299 hits / 256960 lookups)
+
+=== ultra-recipe-mtp-only (start 1)
+2:[strata] 2026-12-20 00:49:27 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --pack ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/pack --native ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --native-dense-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pcie-frac 0 --suffix-draft 0 --lookup-max-t 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_unolk
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+6:strata: deterministic mode: --pcie-frac 0.00 is kept, so a missed expert may still run on the CPU and the answers may not repeat exactly
+304:strata verify: window up to 4 tokens, 66.8 MiB of device buffers
+323:strata serve: decode expert cache hit rate: 80.8% (111892 hits / 138560 lookups)
+326:strata serve: decode expert cache hit rate: 83.8% (116177 hits / 138560 lookups)
+330:strata serve: decode expert cache hit rate: 43.3% (2493 hits / 5760 lookups)
+334:strata serve: decode expert cache hit rate: 82.8% (114725 hits / 138560 lookups)
+338:strata serve: decode expert cache hit rate: 73.3% (101774 hits / 138880 lookups)
+341:strata serve: decode expert cache hit rate: 73.7% (102287 hits / 138880 lookups)
+345:strata serve: decode expert cache hit rate: 54.2% (3122 hits / 5760 lookups)
+349:strata serve: decode expert cache hit rate: 72.8% (101087 hits / 138880 lookups)
+354:strata serve: decode expert cache hit rate: 77.3% (198289 hits / 256640 lookups)
+357:strata serve: decode expert cache hit rate: 79.2% (203327 hits / 256640 lookups)
+361:strata serve: decode expert cache hit rate: 52.5% (28713 hits / 54720 lookups)
+365:strata serve: decode expert cache hit rate: 77.0% (106742 hits / 138560 lookups)
+369:strata serve: decode expert cache hit rate: 70.9% (98504 hits / 138880 lookups)
+373:strata serve: decode expert cache hit rate: 77.2% (198144 hits / 256640 lookups)
+
+=== ultra-recipe-no-drafting (start 1)
+2:[strata] 2026-12-20 00:47:31 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --pack ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/pack --native ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --native-dense-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/Ultra.gguf --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pcie-frac 0 --suffix-draft 0 --lookup-max-t 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --pool-cores 2-15 --prompt-cache 12 --spec 2 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_unod
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+6:strata: deterministic mode: --pcie-frac 0.00 is kept, so a missed expert may still run on the CPU and the answers may not repeat exactly
+303:strata verify: window up to 2 tokens, 58.1 MiB of device buffers
+316:strata serve: decode expert cache hit rate: 83.9% (107393 hits / 128000 lookups)
+319:strata serve: decode expert cache hit rate: 84.6% (108271 hits / 128000 lookups)
+323:strata serve: decode expert cache hit rate: 57.2% (2744 hits / 4800 lookups)
+327:strata serve: decode expert cache hit rate: 83.4% (106785 hits / 128000 lookups)
+331:strata serve: decode expert cache hit rate: 76.5% (97695 hits / 127680 lookups)
+334:strata serve: decode expert cache hit rate: 75.8% (96740 hits / 127680 lookups)
+338:strata serve: decode expert cache hit rate: 62.8% (3016 hits / 4800 lookups)
+342:strata serve: decode expert cache hit rate: 75.2% (96055 hits / 127680 lookups)
+347:strata serve: decode expert cache hit rate: 77.8% (185511 hits / 238400 lookups)
+350:strata serve: decode expert cache hit rate: 78.9% (188092 hits / 238400 lookups)
+354:strata serve: decode expert cache hit rate: 55.1% (22553 hits / 40960 lookups)
+358:strata serve: decode expert cache hit rate: 80.1% (102569 hits / 128000 lookups)
+362:strata serve: decode expert cache hit rate: 73.7% (94148 hits / 127680 lookups)
+366:strata serve: decode expert cache hit rate: 77.7% (185305 hits / 238400 lookups)
+
+=== hybrid-det (start 1)
+2:[strata] 2026-12-20 00:53:19 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_hrec
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+299:strata verify: window up to 12 tokens, 79.5 MiB of device buffers
+327:strata serve: decode expert cache hit rate: 100.0% (132627 hits / 132631 lookups); 12329 more read by the GPU over PCIe or from another GPU (8.5% of all 144960 routed)
+330:strata serve: decode expert cache hit rate: 100.0% (134979 hits / 134979 lookups); 9981 more read by the GPU over PCIe or from another GPU (6.9% of all 144960 routed)
+334:strata serve: decode expert cache hit rate: 99.9% (13145 hits / 13157 lookups); 4123 more read by the GPU over PCIe or from another GPU (23.9% of all 17280 routed)
+338:strata serve: decode expert cache hit rate: 100.0% (131729 hits / 131732 lookups); 12908 more read by the GPU over PCIe or from another GPU (8.9% of all 144640 routed)
+343:strata serve: decode expert cache hit rate: 100.0% (125098 hits / 125103 lookups); 15377 more read by the GPU over PCIe or from another GPU (10.9% of all 140480 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (126101 hits / 126104 lookups); 14376 more read by the GPU over PCIe or from another GPU (10.2% of all 140480 routed)
+350:strata serve: decode expert cache hit rate: 100.0% (14060 hits / 14063 lookups); 3217 more read by the GPU over PCIe or from another GPU (18.6% of all 17280 routed)
+354:strata serve: decode expert cache hit rate: 100.0% (125252 hits / 125257 lookups); 15223 more read by the GPU over PCIe or from another GPU (10.8% of all 140480 routed)
+358:strata serve: decode expert cache hit rate: 100.0% (261249 hits / 261250 lookups); 16830 more read by the GPU over PCIe or from another GPU (6.1% of all 278080 routed)
+362:strata serve: decode expert cache hit rate: 100.0% (263864 hits / 263864 lookups); 12616 more read by the GPU over PCIe or from another GPU (4.6% of all 276480 routed)
+369:strata serve: decode expert cache hit rate: 100.0% (42051 hits / 42059 lookups); 8181 more read by the GPU over PCIe or from another GPU (16.3% of all 50240 routed)
+373:strata serve: decode expert cache hit rate: 100.0% (122720 hits / 122728 lookups); 15192 more read by the GPU over PCIe or from another GPU (11.0% of all 137920 routed)
+377:strata serve: decode expert cache hit rate: 100.0% (125313 hits / 125316 lookups); 15164 more read by the GPU over PCIe or from another GPU (10.8% of all 140480 routed)
+381:strata serve: decode expert cache hit rate: 100.0% (259668 hits / 259669 lookups); 16811 more read by the GPU over PCIe or from another GPU (6.1% of all 276480 routed)
+
+=== hybrid-det-mtp-only (start 1)
+2:[strata] 2026-12-20 00:54:28 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --suffix-draft 0 --lookup-max-t 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_hnolk
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+299:strata verify: window up to 4 tokens, 44.5 MiB of device buffers
+320:strata serve: decode expert cache hit rate: 100.0% (132859 hits / 132863 lookups); 12097 more read by the GPU over PCIe or from another GPU (8.3% of all 144960 routed)
+323:strata serve: decode expert cache hit rate: 100.0% (135010 hits / 135010 lookups); 9950 more read by the GPU over PCIe or from another GPU (6.9% of all 144960 routed)
+327:strata serve: decode expert cache hit rate: 99.9% (13156 hits / 13168 lookups); 4112 more read by the GPU over PCIe or from another GPU (23.8% of all 17280 routed)
+331:strata serve: decode expert cache hit rate: 100.0% (131164 hits / 131167 lookups); 12833 more read by the GPU over PCIe or from another GPU (8.9% of all 144000 routed)
+335:strata serve: decode expert cache hit rate: 100.0% (125131 hits / 125136 lookups); 15344 more read by the GPU over PCIe or from another GPU (10.9% of all 140480 routed)
+338:strata serve: decode expert cache hit rate: 100.0% (126137 hits / 126140 lookups); 14340 more read by the GPU over PCIe or from another GPU (10.2% of all 140480 routed)
+342:strata serve: decode expert cache hit rate: 100.0% (14062 hits / 14065 lookups); 3215 more read by the GPU over PCIe or from another GPU (18.6% of all 17280 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (125280 hits / 125285 lookups); 15195 more read by the GPU over PCIe or from another GPU (10.8% of all 140480 routed)
+350:strata serve: decode expert cache hit rate: 100.0% (257257 hits / 257258 lookups); 16662 more read by the GPU over PCIe or from another GPU (6.1% of all 273920 routed)
+353:strata serve: decode expert cache hit rate: 100.0% (261389 hits / 261389 lookups); 12531 more read by the GPU over PCIe or from another GPU (4.6% of all 273920 routed)
+359:strata serve: decode expert cache hit rate: 100.0% (42080 hits / 42088 lookups); 8152 more read by the GPU over PCIe or from another GPU (16.2% of all 50240 routed)
+363:strata serve: decode expert cache hit rate: 100.0% (122743 hits / 122751 lookups); 15169 more read by the GPU over PCIe or from another GPU (11.0% of all 137920 routed)
+367:strata serve: decode expert cache hit rate: 100.0% (125346 hits / 125349 lookups); 15131 more read by the GPU over PCIe or from another GPU (10.8% of all 140480 routed)
+371:strata serve: decode expert cache hit rate: 100.0% (257233 hits / 257234 lookups); 16686 more read by the GPU over PCIe or from another GPU (6.1% of all 273920 routed)
+
+=== hybrid-det-frozen (start 1)
+2:[strata] 2026-12-20 01:12:47 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --deterministic --adapt-decay 0.97 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec 4 --spec-min-p 0.7 --adapt-every 0 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_hfrz
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+299:strata verify: window up to 12 tokens, 79.5 MiB of device buffers
+327:strata serve: decode expert cache hit rate: 95.8% (39348 hits / 41080 lookups); 101000 more read by the GPU over PCIe or from another GPU (71.1% of all 142080 routed)
+331:strata serve: decode expert cache hit rate: 95.8% (38964 hits / 40674 lookups); 99806 more read by the GPU over PCIe or from another GPU (71.0% of all 140480 routed)
+336:strata serve: decode expert cache hit rate: 99.8% (8932 hits / 8948 lookups); 8332 more read by the GPU over PCIe or from another GPU (48.2% of all 17280 routed)
+340:strata serve: decode expert cache hit rate: 95.8% (38964 hits / 40674 lookups); 99806 more read by the GPU over PCIe or from another GPU (71.0% of all 140480 routed)
+345:strata serve: decode expert cache hit rate: 98.4% (53615 hits / 54495 lookups); 85025 more read by the GPU over PCIe or from another GPU (60.9% of all 139520 routed)
+349:strata serve: decode expert cache hit rate: 98.4% (53412 hits / 54265 lookups); 84615 more read by the GPU over PCIe or from another GPU (60.9% of all 138880 routed)
+354:strata serve: decode expert cache hit rate: 99.8% (8932 hits / 8948 lookups); 8332 more read by the GPU over PCIe or from another GPU (48.2% of all 17280 routed)
+358:strata serve: decode expert cache hit rate: 98.5% (53396 hits / 54200 lookups); 84360 more read by the GPU over PCIe or from another GPU (60.9% of all 138560 routed)
+363:strata serve: decode expert cache hit rate: 99.4% (113510 hits / 114196 lookups); 130284 more read by the GPU over PCIe or from another GPU (53.3% of all 244480 routed)
+367:strata serve: decode expert cache hit rate: 99.4% (112974 hits / 113648 lookups); 129552 more read by the GPU over PCIe or from another GPU (53.3% of all 243200 routed)
+374:strata serve: decode expert cache hit rate: 100.0% (31995 hits / 32007 lookups); 19513 more read by the GPU over PCIe or from another GPU (37.9% of all 51520 routed)
+378:strata serve: decode expert cache hit rate: 95.8% (38964 hits / 40674 lookups); 99806 more read by the GPU over PCIe or from another GPU (71.0% of all 140480 routed)
+383:strata serve: decode expert cache hit rate: 98.5% (54388 hits / 55193 lookups); 85607 more read by the GPU over PCIe or from another GPU (60.8% of all 140800 routed)
+388:strata serve: decode expert cache hit rate: 99.4% (112532 hits / 113203 lookups); 129037 more read by the GPU over PCIe or from another GPU (53.3% of all 242240 routed)
+
+=== hybrid-det-no-drafting (start 1)
+2:[strata] 2026-12-20 01:14:38 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --suffix-draft 0 --lookup-max-t 0 --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --pool-cores 2-15 --prompt-cache 12 --spec 2 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_hnod
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+298:strata verify: window up to 2 tokens, 35.8 MiB of device buffers
+313:strata serve: decode expert cache hit rate: 100.0% (119907 hits / 119907 lookups); 8093 more read by the GPU over PCIe or from another GPU (6.3% of all 128000 routed)
+316:strata serve: decode expert cache hit rate: 100.0% (120987 hits / 120987 lookups); 7013 more read by the GPU over PCIe or from another GPU (5.5% of all 128000 routed)
+320:strata serve: decode expert cache hit rate: 100.0% (12498 hits / 12498 lookups); 1902 more read by the GPU over PCIe or from another GPU (13.2% of all 14400 routed)
+324:strata serve: decode expert cache hit rate: 100.0% (120236 hits / 120236 lookups); 7764 more read by the GPU over PCIe or from another GPU (6.1% of all 128000 routed)
+328:strata serve: decode expert cache hit rate: 100.0% (118206 hits / 118206 lookups); 9794 more read by the GPU over PCIe or from another GPU (7.7% of all 128000 routed)
+331:strata serve: decode expert cache hit rate: 100.0% (118310 hits / 118310 lookups); 9690 more read by the GPU over PCIe or from another GPU (7.6% of all 128000 routed)
+335:strata serve: decode expert cache hit rate: 100.0% (12726 hits / 12726 lookups); 1674 more read by the GPU over PCIe or from another GPU (11.6% of all 14400 routed)
+339:strata serve: decode expert cache hit rate: 100.0% (117731 hits / 117731 lookups); 10269 more read by the GPU over PCIe or from another GPU (8.0% of all 128000 routed)
+343:strata serve: decode expert cache hit rate: 100.0% (243083 hits / 243083 lookups); 10677 more read by the GPU over PCIe or from another GPU (4.2% of all 253760 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (244540 hits / 244540 lookups); 9220 more read by the GPU over PCIe or from another GPU (3.6% of all 253760 routed)
+352:strata serve: decode expert cache hit rate: 100.0% (37276 hits / 37276 lookups); 3684 more read by the GPU over PCIe or from another GPU (9.0% of all 40960 routed)
+356:strata serve: decode expert cache hit rate: 100.0% (119689 hits / 119689 lookups); 8311 more read by the GPU over PCIe or from another GPU (6.5% of all 128000 routed)
+360:strata serve: decode expert cache hit rate: 100.0% (118200 hits / 118200 lookups); 9800 more read by the GPU over PCIe or from another GPU (7.7% of all 128000 routed)
+364:strata serve: decode expert cache hit rate: 100.0% (243080 hits / 243080 lookups); 10680 more read by the GPU over PCIe or from another GPU (4.2% of all 253760 routed)
+
+=== hybrid-det-no-drafting-frozen (start 1)
+2:[strata] 2026-12-20 01:16:12 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --suffix-draft 0 --lookup-max-t 0 --deterministic --adapt-decay 0.97 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --pool-cores 2-15 --prompt-cache 12 --adapt-every 0 --spec 2 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_hfrzn
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+298:strata verify: window up to 2 tokens, 35.8 MiB of device buffers
+313:strata serve: decode expert cache hit rate: 100.0% (41571 hits / 41571 lookups); 86429 more read by the GPU over PCIe or from another GPU (67.5% of all 128000 routed)
+316:strata serve: decode expert cache hit rate: 100.0% (41571 hits / 41571 lookups); 86429 more read by the GPU over PCIe or from another GPU (67.5% of all 128000 routed)
+320:strata serve: decode expert cache hit rate: 100.0% (7734 hits / 7734 lookups); 6666 more read by the GPU over PCIe or from another GPU (46.3% of all 14400 routed)
+324:strata serve: decode expert cache hit rate: 100.0% (41571 hits / 41571 lookups); 86429 more read by the GPU over PCIe or from another GPU (67.5% of all 128000 routed)
+328:strata serve: decode expert cache hit rate: 100.0% (54832 hits / 54832 lookups); 73168 more read by the GPU over PCIe or from another GPU (57.2% of all 128000 routed)
+331:strata serve: decode expert cache hit rate: 100.0% (54832 hits / 54832 lookups); 73168 more read by the GPU over PCIe or from another GPU (57.2% of all 128000 routed)
+335:strata serve: decode expert cache hit rate: 100.0% (7734 hits / 7734 lookups); 6666 more read by the GPU over PCIe or from another GPU (46.3% of all 14400 routed)
+339:strata serve: decode expert cache hit rate: 100.0% (54832 hits / 54832 lookups); 73168 more read by the GPU over PCIe or from another GPU (57.2% of all 128000 routed)
+343:strata serve: decode expert cache hit rate: 100.0% (132046 hits / 132046 lookups); 121714 more read by the GPU over PCIe or from another GPU (48.0% of all 253760 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (132046 hits / 132046 lookups); 121714 more read by the GPU over PCIe or from another GPU (48.0% of all 253760 routed)
+352:strata serve: decode expert cache hit rate: 100.0% (27943 hits / 27943 lookups); 13017 more read by the GPU over PCIe or from another GPU (31.8% of all 40960 routed)
+356:strata serve: decode expert cache hit rate: 100.0% (41571 hits / 41571 lookups); 86429 more read by the GPU over PCIe or from another GPU (67.5% of all 128000 routed)
+360:strata serve: decode expert cache hit rate: 100.0% (54832 hits / 54832 lookups); 73168 more read by the GPU over PCIe or from another GPU (57.2% of all 128000 routed)
+364:strata serve: decode expert cache hit rate: 100.0% (132046 hits / 132046 lookups); 121714 more read by the GPU over PCIe or from another GPU (48.0% of all 253760 routed)
+
+=== hybrid-det-mtp2 (start 1)
+2:[strata] 2026-12-20 01:39:35 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --deterministic --adapt-decay 0.97 --adapt-every 1 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec-min-p 0.7 --spec 2 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_h2rec
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+299:strata verify: window up to 12 tokens, 79.5 MiB of device buffers
+323:strata serve: decode expert cache hit rate: 100.0% (123252 hits / 123252 lookups); 10508 more read by the GPU over PCIe or from another GPU (7.9% of all 133760 routed)
+327:strata serve: decode expert cache hit rate: 100.0% (123512 hits / 123512 lookups); 8968 more read by the GPU over PCIe or from another GPU (6.8% of all 132480 routed)
+331:strata serve: decode expert cache hit rate: 100.0% (12132 hits / 12132 lookups); 2908 more read by the GPU over PCIe or from another GPU (19.3% of all 15040 routed)
+335:strata serve: decode expert cache hit rate: 100.0% (122457 hits / 122457 lookups); 10023 more read by the GPU over PCIe or from another GPU (7.6% of all 132480 routed)
+339:strata serve: decode expert cache hit rate: 100.0% (117970 hits / 117970 lookups); 13230 more read by the GPU over PCIe or from another GPU (10.1% of all 131200 routed)
+342:strata serve: decode expert cache hit rate: 100.0% (118238 hits / 118238 lookups); 12962 more read by the GPU over PCIe or from another GPU (9.9% of all 131200 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (12664 hits / 12664 lookups); 2376 more read by the GPU over PCIe or from another GPU (15.8% of all 15040 routed)
+350:strata serve: decode expert cache hit rate: 100.0% (117524 hits / 117524 lookups); 13676 more read by the GPU over PCIe or from another GPU (10.4% of all 131200 routed)
+354:strata serve: decode expert cache hit rate: 100.0% (247113 hits / 247113 lookups); 14327 more read by the GPU over PCIe or from another GPU (5.5% of all 261440 routed)
+358:strata serve: decode expert cache hit rate: 100.0% (246665 hits / 246665 lookups); 11895 more read by the GPU over PCIe or from another GPU (4.6% of all 258560 routed)
+365:strata serve: decode expert cache hit rate: 100.0% (37850 hits / 37850 lookups); 5990 more read by the GPU over PCIe or from another GPU (13.7% of all 43840 routed)
+369:strata serve: decode expert cache hit rate: 100.0% (120846 hits / 120846 lookups); 11634 more read by the GPU over PCIe or from another GPU (8.8% of all 132480 routed)
+373:strata serve: decode expert cache hit rate: 100.0% (117969 hits / 117969 lookups); 13231 more read by the GPU over PCIe or from another GPU (10.1% of all 131200 routed)
+377:strata serve: decode expert cache hit rate: 100.0% (244266 hits / 244266 lookups); 14294 more read by the GPU over PCIe or from another GPU (5.5% of all 258560 routed)
+
+=== hybrid-det-mtp2-frozen (start 1)
+2:[strata] 2026-12-20 01:40:47 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --deterministic --adapt-decay 0.97 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec-min-p 0.7 --adapt-every 0 --spec 2 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_h2frz
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+299:strata verify: window up to 12 tokens, 79.5 MiB of device buffers
+323:strata serve: decode expert cache hit rate: 99.6% (36844 hits / 36989 lookups); 96771 more read by the GPU over PCIe or from another GPU (72.3% of all 133760 routed)
+327:strata serve: decode expert cache hit rate: 100.0% (36604 hits / 36604 lookups); 95876 more read by the GPU over PCIe or from another GPU (72.4% of all 132480 routed)
+331:strata serve: decode expert cache hit rate: 100.0% (7548 hits / 7548 lookups); 7492 more read by the GPU over PCIe or from another GPU (49.8% of all 15040 routed)
+335:strata serve: decode expert cache hit rate: 100.0% (36604 hits / 36604 lookups); 95876 more read by the GPU over PCIe or from another GPU (72.4% of all 132480 routed)
+339:strata serve: decode expert cache hit rate: 100.0% (50311 hits / 50311 lookups); 80889 more read by the GPU over PCIe or from another GPU (61.7% of all 131200 routed)
+342:strata serve: decode expert cache hit rate: 100.0% (50311 hits / 50311 lookups); 80889 more read by the GPU over PCIe or from another GPU (61.7% of all 131200 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (7548 hits / 7548 lookups); 7492 more read by the GPU over PCIe or from another GPU (49.8% of all 15040 routed)
+350:strata serve: decode expert cache hit rate: 100.0% (50311 hits / 50311 lookups); 80889 more read by the GPU over PCIe or from another GPU (61.7% of all 131200 routed)
+354:strata serve: decode expert cache hit rate: 100.0% (75255 hits / 75259 lookups); 82501 more read by the GPU over PCIe or from another GPU (52.3% of all 157760 routed)
+358:strata serve: decode expert cache hit rate: 99.3% (87232 hits / 87876 lookups); 98684 more read by the GPU over PCIe or from another GPU (52.9% of all 186560 routed)
+365:strata serve: decode expert cache hit rate: 100.0% (27996 hits / 27996 lookups); 15844 more read by the GPU over PCIe or from another GPU (36.1% of all 43840 routed)
+369:strata serve: decode expert cache hit rate: 100.0% (36604 hits / 36604 lookups); 95876 more read by the GPU over PCIe or from another GPU (72.4% of all 132480 routed)
+373:strata serve: decode expert cache hit rate: 100.0% (50311 hits / 50311 lookups); 80889 more read by the GPU over PCIe or from another GPU (61.7% of all 131200 routed)
+377:strata serve: decode expert cache hit rate: 100.0% (74734 hits / 74738 lookups); 81742 more read by the GPU over PCIe or from another GPU (52.2% of all 156480 routed)
+
+=== hybrid-det-mtp2-only-frozen (start 1)
+2:[strata] 2026-12-20 01:50:26 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-cuda-cuda13/strata --serve --ple-gguf ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/profile.bin --ple-io direct --expert-cache auto --kv-grow --prefill 4096 --kv int8 --vision --max-context 262144 --pack ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/pack --native ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --native-dense-gguf ~/strata-models/qwen4-35b-a3b-nvfp4-hybrid/q4-ultra-trunk-nvfp4.gguf --suffix-draft 0 --lookup-max-t 0 --deterministic --adapt-decay 0.97 --adapt-swaps 160 --conversation-cache-mib 12288 --conversation-cache-min-tokens 2048 --conversation-cache-slots 16 --conversation-spill-mib 65536 --conversation-spill-persist --mtp ~/.local/share/strata/Strata-data/models/qwen4-35b-a3b/main/ultra/mtp/rt-dv --mtp-q4 head --pool-cores 2-15 --prompt-cache 12 --spec-min-p 0.7 --adapt-every 0 --spec 2 --conversation-spill-dir ~/.local/share/strata/Strata-data/conversation-spill-eval/g-d_h2mtp
+3:strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and STRATA_PREFILL_CPU_SHARE=0 is kept, so the prompt may not repeat exactly and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+299:strata verify: window up to 2 tokens, 35.8 MiB of device buffers
+316:strata serve: decode expert cache hit rate: 100.0% (36678 hits / 36678 lookups); 95802 more read by the GPU over PCIe or from another GPU (72.3% of all 132480 routed)
+319:strata serve: decode expert cache hit rate: 100.0% (36678 hits / 36678 lookups); 95802 more read by the GPU over PCIe or from another GPU (72.3% of all 132480 routed)
+323:strata serve: decode expert cache hit rate: 100.0% (7569 hits / 7569 lookups); 7471 more read by the GPU over PCIe or from another GPU (49.7% of all 15040 routed)
+327:strata serve: decode expert cache hit rate: 100.0% (36678 hits / 36678 lookups); 95802 more read by the GPU over PCIe or from another GPU (72.3% of all 132480 routed)
+331:strata serve: decode expert cache hit rate: 100.0% (50394 hits / 50394 lookups); 80806 more read by the GPU over PCIe or from another GPU (61.6% of all 131200 routed)
+334:strata serve: decode expert cache hit rate: 100.0% (50394 hits / 50394 lookups); 80806 more read by the GPU over PCIe or from another GPU (61.6% of all 131200 routed)
+338:strata serve: decode expert cache hit rate: 100.0% (7569 hits / 7569 lookups); 7471 more read by the GPU over PCIe or from another GPU (49.7% of all 15040 routed)
+342:strata serve: decode expert cache hit rate: 100.0% (50394 hits / 50394 lookups); 80806 more read by the GPU over PCIe or from another GPU (61.6% of all 131200 routed)
+346:strata serve: decode expert cache hit rate: 100.0% (121824 hits / 121824 lookups); 135776 more read by the GPU over PCIe or from another GPU (52.7% of all 257600 routed)
+349:strata serve: decode expert cache hit rate: 100.0% (121824 hits / 121824 lookups); 135776 more read by the GPU over PCIe or from another GPU (52.7% of all 257600 routed)
+355:strata serve: decode expert cache hit rate: 100.0% (28024 hits / 28024 lookups); 15816 more read by the GPU over PCIe or from another GPU (36.1% of all 43840 routed)
+359:strata serve: decode expert cache hit rate: 100.0% (36678 hits / 36678 lookups); 95802 more read by the GPU over PCIe or from another GPU (72.3% of all 132480 routed)
+363:strata serve: decode expert cache hit rate: 100.0% (50394 hits / 50394 lookups); 80806 more read by the GPU over PCIe or from another GPU (61.6% of all 131200 routed)
+367:strata serve: decode expert cache hit rate: 100.0% (121824 hits / 121824 lookups); 135776 more read by the GPU over PCIe or from another GPU (52.7% of all 257600 routed)

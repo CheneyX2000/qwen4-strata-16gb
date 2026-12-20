@@ -15,7 +15,7 @@ i7-14700KF, 64 GB DDR5, Linux, Strata 0.2.31 and 0.2.33 and the engine of 0.2.34
 | `determinism/` | Reply hashes of 52 server starts, `check_claims.py`, which recomputes every determinism number of the post, and `ceval20.py`, a C-Eval client for your own runs. Its README lists the runs. | 5–7 |
 | `logs/` | `start-lines.txt`, the start line and environment of every run; `EXCERPTS.md`, every engine line the post quotes, with its source; section 7's request lines and `s4b_table.py`, which recomputes its first table; `agents-1219/`, every request, reply and timing of the agent runs of sections 3 and 8, and `agents_table.py`, which recomputes their numbers | 2–8 |
 | `quality/` | The data behind the companion post on quality, [quality.md](quality.md): per-item results, judge verdicts, the per-token table, `check_claims_b.py`, which recomputes that post's numbers, and its three figures. [Its README](quality/README.md) describes the files. | 9 |
-| `placement/` | The data behind the post on expert placement, [placement.md](placement.md): the hybrid's agent runs with its missed experts in each place, the decode runs behind their cost, a request sequence in one process by answer hash, the engine's line for every request of the agent runs, and `check_claims_c.py`, which recomputes that post's numbers. [Its README](placement/README.md) describes the files. | 5, 8 |
+| `placement/` | The data behind the post on expert placement, [placement.md](placement.md): the hybrid's agent runs with its missed experts in each place, the decode runs behind their cost, request sequences in one process by answer hash, the engine's line for every request of these runs, and `check_claims_c.py`, which recomputes that post's numbers. [Its README](placement/README.md) describes the files. | 5, 8 |
 
 The scripts need Python 3. Everything except the pack scripts uses only the standard library; those need numpy and an
 installed Strata Control (its bundled gguf-py and `tools/iq_pack.py`).
@@ -118,7 +118,7 @@ of the script; it reads the `suite`, `case`, `decode_tps`, `ttft`, `prompt_token
   the harness that ran and graded the benchmarks, and the judge's prompt (see `quality/README.md`).
 - Section 5's CLI runs (slot bisection, the Compact table) and the hybrid's replays of recorded agent turns; section 8's
   measurements other than the shared system prompts; the power readings.
-- For the post on placement: the text of its request sequence's prompts, document and answers (only hashes; see
+- For the post on placement: the text of its request sequences' prompts, document and answers (only hashes; see
   `placement/README.md`).
 - The scripts that drove our runs, which pause and restore the machine's own server and depend on local tooling.
 - C-Eval and the long prompts (see `determinism/README.md`).
