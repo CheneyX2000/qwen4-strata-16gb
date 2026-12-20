@@ -9,11 +9,11 @@ i7-14700KF, 64 GB DDR5, Linux, Strata 0.2.31 and 0.2.33 and the engine of 0.2.34
 |---|---|---|
 | `pack/` | `nvfp4_hybrid.py`, the repack with its three checks; `nvfp4_synth_test.py`, an end-to-end test on a tiny synthetic model; `nvfp4_add_is.py`, which adds RadixArk's 120 `input_scale` tensors; `nvfp4_build.sh` and `h6_build.sh`, the commands as we ran them; `pack_cmp.py`, which compares two packs; `BUILD-LOG.txt`, the output of both builds; `source-files.txt`, the RadixArk files used, with sha256 | 2 |
 | `launch/` | The hybrid's launcher run config, with the API key and home folder taken out | 1, 2 |
-| `bench/` | `hammer_bench.py`, the speed suites; `strata_bench.py`, whose first 6,000 characters are the code-edit prompt, so keep it unchanged | 1, 3 |
+| `bench/` | `hammer_bench.py`, the speed suites; `strata_bench.py`, whose first 6,000 characters are the code-edit prompt, so keep it unchanged; `agents2.py`, section 3's corrected agent test, with new conversations in every run | 1, 3 |
 | `data/bench/` | The five speed runs behind section 3 and Figure 1, one JSON line per request | 3 |
 | `figures/` | Figures 1 and 2 (SVG and PNG, light and dark), the CSVs behind them and behind section 3's tables, and `make_figures.py` | 3, 4 |
 | `determinism/` | Reply hashes of 52 server starts, `check_claims.py`, which recomputes every determinism number of the post, and `ceval20.py`, a C-Eval client for your own runs. Its README lists the runs. | 5–7 |
-| `logs/` | `start-lines.txt`, the start line and environment of every run; `EXCERPTS.md`, every engine line the post quotes, with its source; section 7's request lines and `s4b_table.py`, which recomputes its first table | 2–8 |
+| `logs/` | `start-lines.txt`, the start line and environment of every run; `EXCERPTS.md`, every engine line the post quotes, with its source; section 7's request lines and `s4b_table.py`, which recomputes its first table; `agents-1219/`, every request, reply and timing of section 3's corrected agent test, and `agents_table.py`, which recomputes its numbers | 2–8 |
 
 The scripts need Python 3. Everything except the pack scripts uses only the standard library; those need numpy and an
 installed Strata Control (its bundled gguf-py and `tools/iq_pack.py`).
@@ -87,11 +87,26 @@ cases are called 4K, 16K and 48K in the script, but its random words cost about 
 10K, 41K and 121K tokens; prefill speed is prompt tokens divided by the time to the first token. Without `STRATA_BASE`
 and `HAMMER_KEY` the script reads our own client config. Give `--out` with a folder, as above.
 
+Section 3's agent numbers come from `bench/agents2.py` instead (corrected December 19). The agent suite above replays
+the same conversations in every run, so a build whose greedy replies repeat within one server process continues them
+and re-reads almost nothing. `agents2.py` runs the same suite with new conversations (`--mode F`) or as before
+(`--mode O`), and logs every reply; it needs `STRATA_BASE` and `HAMMER_KEY`. After one warm-up
+(`hammer_bench.py --suites metrics --warmup`), we ran three passes in one server process:
+
+```bash
+STRATA_BASE=http://127.0.0.1:8080/v1 HAMMER_KEY=<your API key> python3 bench/agents2.py --label mine --pass F1 --mode F --seed-base 1 --out ./agents.jsonl
+STRATA_BASE=http://127.0.0.1:8080/v1 HAMMER_KEY=<your API key> python3 bench/agents2.py --label mine --pass O --mode O --out ./agents.jsonl
+STRATA_BASE=http://127.0.0.1:8080/v1 HAMMER_KEY=<your API key> python3 bench/agents2.py --label mine --pass F2 --mode F --seed-base 2 --out ./agents.jsonl
+```
+
+The post's table is the mean of passes F1 and F2. `logs/agents-1219/agents_table.py` recomputes it, and every number
+around it, from our `results.jsonl`.
+
 ## Figures
 
 `python3 figures/make_figures.py` rewrites the CSVs and the SVGs from `data/bench/` and from the sizes and counts named
 in the script. To plot runs of your own, put their `--out` files in `data/bench/` and list them in `BUILDS` at the top
-of the script; it reads the `suite`, `case`, `decode_tps`, `ttft`, `prompt_tokens` and `wall` fields of each line. The PNGs are the SVGs rendered at twice their size in a browser.
+of the script; it reads the `suite`, `case`, `decode_tps`, `ttft`, `prompt_tokens` and `wall` fields of each line. The PNGs are the SVGs rendered at twice their size in a browser. The agent column of `figures/speed-tables.csv` comes from the original agent test, which section 3 corrects.
 
 ## Not included
 

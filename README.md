@@ -4,6 +4,8 @@
 
 *The scripts, raw data and logs behind every number are in this repository: see [REPRODUCE.md](REPRODUCE.md).*
 
+> **Correction, December 19, 2026.** Two things in the first version were wrong. It said that Compact-v3 is the fastest build at 4–6 concurrent agents, but our agent test replayed the same conversations in every run, and Ultra and Compact-v3 reused them while the hybrid, whose replies vary from run to run, did not. With new conversations in every run, the hybrid is the fastest at every agent count (section 3). It also said that the hybrid changes two launch flags; it changes three. The first version is in the repository's history.
+
 Qwen4-35B-A3B does not fit in 16 GB of VRAM, so [Strata](https://github.com/Niko1221/Strata) keeps the hottest routed experts on the card and handles the rest from RAM. We replaced the routed experts of Strata's [Ultra](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) tier with [RadixArk's NVFP4 experts](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4), kept everything else byte-identical, and measured what changes: speed, the reasons for it, quality, and what it takes to get the same answer twice. The hybrid itself is not new; section 2 lists the earlier work. What we add is a controlled comparison against Ultra on a card that cannot hold the model, and three conditions for deterministic mode that we did not find reported.
 
 ## TL;DR
@@ -24,8 +26,8 @@ Qwen4-35B-A3B does not fit in 16 GB of VRAM, so [Strata](https://github.com/Niko
 - **Machine.** RTX 5060 Ti 16 GB (Blackwell, sm_120, 448 GB/s, PCIe Gen5 x8), Core i7-14700KF (8P + 12E), 64 GB DDR5-5200, Ubuntu 26.04 with a desktop session.
 - **Software.** Strata 0.2.31 with engine 0.1.79 (December 14–15), then 0.2.33 with engine 0.1.83 (December 16–17) and engine 0.1.84, the engine of 0.2.34 (December 18). The engine is the `strata` program of the q4-lite component, built for CUDA 13. Each section names the engine it ran on.
 - **Builds.** Ultra (experts 23.27 GiB, 6.21 bits per weight on average); the hybrid (experts 16.9 GiB, section 2); Compact-v3 and Balanced-v3 (the QAT files of December 10 that Control 0.1.83 pins).
-- **Launch.** One launcher config for every build: the Ultra 256K preset with tuned MTP (`--spec 4 --spec-min-p 0.7`, the 4-bit draft head, a draft vocabulary subset). The hybrid changes only `--pack` and `--native`. Default (non-deterministic) mode unless a section says otherwise.
-- **Speed.** Our benchmark script (section 10): decode in five kinds (prose, new code, code edit, JSON, thinking); after an unlogged warm-up pass, three runs of each kind before the prefill and agent tests and three after, median of the six (on engine 0.1.79, only the three before). Prefill once each on fresh prompts of about 10K, 41K and 121K tokens; 1, 2, 4 and 6 agents at once, once each (total wall time). Every configuration starts the engine fresh.
+- **Launch.** One launcher config for every build: the Ultra 256K preset with tuned MTP (`--spec 4 --spec-min-p 0.7`, the 4-bit draft head, a draft vocabulary subset). The hybrid changes only `--pack`, `--native` and `--native-dense-gguf` (its own pack and GGUF). Default (non-deterministic) mode unless a section says otherwise.
+- **Speed.** Our benchmark script (section 10): decode in five kinds (prose, new code, code edit, JSON, thinking); after an unlogged warm-up pass, three runs of each kind before the prefill and agent tests and three after, median of the six (on engine 0.1.79, only the three before). Prefill once each on fresh prompts of about 10K, 41K and 121K tokens; 1, 2, 4 and 6 agents at once, once each (total wall time; section 3 corrects this agent test). Every configuration starts the engine fresh.
 - **Quality.** Nine objective benchmarks with 2,869 items and paired bootstrap 95% intervals; AlignBench and MT-Bench judged blind by GPT-6.2 in both orders. Per-token comparisons use the full logits from `STRATA_LOGITS_DUMP` on a forced continuation (3 texts × 2,000 positions).
 - **Determinism.** Temperature 0, thinking off, one request at a time, answers compared byte for byte. CLI runs compare per-window hashes (`--window-hashes`) of a forced continuation.
 - **Power.** nvidia-smi and the CPU package's RAPL counter, once a second.
@@ -45,7 +47,7 @@ Our build:
 2. We repack them into Strata's native expert format: 10,240 experts of 1,769,488 bytes each (4-bit weights plus one FP8 scale per 16 weights, so 4.5 bits per weight), 16.88 GiB in all.
 3. Everything else is Ultra's: 901 of 901 dense tensors are byte-identical, and the routers match in 40 of 40 layers (same base model). Besides the expert format, the pack adds 120 small per-tensor scale tensors.
 4. Checks: no bad block-scale bytes in any layer, and the repack is bit-exact against ModelOpt's own dequantization on 480 sampled experts.
-5. The launcher config stays the same except for `--pack` and `--native`.
+5. The launcher config stays the same except for `--pack`, `--native` and `--native-dense-gguf`.
 
 We share the recipe and the script, not the weights (section 10).
 
@@ -69,10 +71,18 @@ Engine 0.1.83, default mode, December 16; decode is the median of six runs per k
 |---|---|---|---|
 | Decode tok/s: prose / new code / code edit / JSON / thinking | 76.5 / 109.8 / 153.8 / 125.6 / 140.1 | 126.1 / 174.2 / 268.2 / 209.1 / 199.5 | 1.42–1.74 |
 | Prefill tok/s: 10K / 41K / 121K tokens | 2,232 / 2,431 / 2,294 | 3,591 / 3,837 / 3,630 | 1.58–1.61 |
-| 1 / 2 / 4 / 6 agents, total seconds | 34 / 31 / 47 / 58 | 26 / 22 / 38 / 47 | see below |
 | Expert slots | 2,483 | 4,306 | 1.73 |
 
-On engine 0.1.79 the gap was larger (decode 1.5–1.8 times, prefill about twice as fast); 0.1.83 made Ultra's prefill faster (section 4). The agent rows are not equal work: in this test the hybrid writes 36–51 tokens per agent turn and Ultra 72–90, in all four runs we made, and we have not found why.
+On engine 0.1.79 the gap was larger (decode 1.5–1.8 times, prefill about twice as fast); 0.1.83 made Ultra's prefill faster (section 4).
+
+**Agents (corrected December 19).** The first version of this post timed 1, 2, 4 and 6 concurrent agents with our script's agent test, which replays the same conversations in every run. In that test Ultra and Compact-v3 gave the same greedy replies again within one server process (28 of 28 repeated turns), so in every run after the first they re-read almost nothing for the agents that had run before. The hybrid's replies in default mode mostly differed (3 of 28 repeated), so it re-read each conversation from the first reply that differed. That made Compact-v3 look fastest at 4–6 agents. With new conversations in every run (`bench/agents2.py`; engine 0.1.83, December 19, two runs per build in one server process), the hybrid is the fastest at every agent count:
+
+| 1 / 2 / 4 / 6 agents, total seconds | Ultra | Hybrid | Compact-v3 |
+|---|---|---|---|
+| New conversations in every run (mean of two runs) | 32 / 35 / 66 / 100 | 24 / 26 / 43 / 66 | 28 / 31 / 56 / 84 |
+| The old test, rerun the same evening | 30 / 29 / 48 / 57 | 23 / 22 / 35 / 47 | 24 / 27 / 40 / 47 |
+
+At 4–6 agents the wait for the first token is over nine tenths of the time the turns take, so this test mostly measures prefill under load, and the ratios follow the prefill ratios above: at 4–6 agents Ultra takes 1.50–1.52 times as long as the hybrid (prefill 1.6 times) and Compact-v3 1.27–1.31 times (prefill 1.26 times). The first run's 1-agent case also reads the shared system prompt, so the 1-agent times vary. These runs started with fewer expert slots than the runs above (Ultra 2,243, hybrid 3,924, Compact-v3 8,305), because about 0.6 GiB less VRAM was free that evening; compare the builds within this table. The hybrid did repeat with `--deterministic` (12 of 12, run with the CPU share at 0 and the suffix and lookup drafters off) and then reused the conversations as Ultra does; without `--deterministic`, those settings gave 0 of 12. The other agent timings in this post (sections 4, 7 and 8) compare two settings of one build in the old test. Every reply and timing, and a script that recomputes these numbers, are in `logs/agents-1219/`.
 
 **Against Strata's own tiers** (engine 0.1.83, December 17; Ultra's speed is from the table above):
 
@@ -82,18 +92,17 @@ On engine 0.1.79 the gap was larger (decode 1.5–1.8 times, prefill about twice
 | Decode by kind: prose / new code / code edit / JSON / thinking (tok/s) | 76.5 / 109.8 / 153.8 / 125.6 / 140.1 | 124.1 / 177.3 / 266.1 / 208.9 / 203.6 | 82.4 / 125.7 / 195.8 / 139.2 / 134.6 | 103.0 / 153.3 / 200.0 / 165.0 / 163.2 |
 | Decode, geometric mean of the five kinds (tok/s) | 117.8 | 190.2 | 130.6 | 153.4 |
 | Prefill 10K / 41K / 121K tokens (tok/s) | 2,232 / 2,431 / 2,294 | 3,647 / 3,893 / 3,660 | 2,304 / 2,650 / 2,573 | 2,877 / 3,070 / 2,920 |
-| 6 agents, total seconds | 57.9 | 50.2 | 59.1 | 42.9 |
 | KL to Ultra at 1K, mean of en / zh / code (nats) | | 0.056 | 0.043 | 0.192 |
 | Perplexity against Ultra's | 1 | +0.3% to +0.7% | −1.4% to −2.2% | +1.2% to +4.6% |
 | C-Eval 300 + MMLU-Pro 200, points against Ultra | | +0.0 [−2.2, +2.4] | +0.6 [−1.6, +2.8] | −3.2 [−6.0, −0.4] |
 
-- Against Compact, the tier Strata recommends for this card, the hybrid is faster (decode 1.24 times, prefill 1.26 times) and much closer to Ultra. The exception is 4–6 agents, where Compact's cache holds twice as many experts.
+- Against Compact, the tier Strata recommends for this card, the hybrid is faster (decode 1.24 times, prefill 1.26 times; with 4–6 agents Compact-v3 takes 1.27–1.31 times as long) and much closer to Ultra.
 - Against Balanced, the hybrid trades a little fidelity for 46% more decode speed. The task scores do not separate the two.
 - Ultra is not a quality ceiling here. The v3 tiers are QAT and Ultra is not, so Balanced-v3's perplexity is below Ultra's: KL to Ultra measures the distance from Ultra, not a loss. The v3 tiers also have a smaller trunk (3.59 GB against 5.24 GB), so they differ in more than the experts.
 - The task rows pair the v3 answers (engine 0.1.83) with Ultra's and the hybrid's from engine 0.1.79, at the same settings.
 - So the hybrid is a speed tier for Blackwell cards, with fidelity between Balanced and Compact. It is not a better Ultra.
 
-**Power** (engine 0.1.83, December 17). The same suite took the hybrid 226 s and Ultra 346 s. The GPU and CPU package used 44.7 kJ against 73.1 kJ (−39%), and 1.52 J against 2.72 J per decoded token (−44%). The load moves from the CPU to the GPU: the GPU drew 141 W against 119 W while busy (peak 173 W, under its 180 W limit), the CPU package 69 W against 99 W. We measured only the GPU and the CPU package.
+**Power** (engine 0.1.83, December 17). The same suite took the hybrid 226 s and Ultra 346 s (its agent part was the old test, which favoured Ultra). The GPU and CPU package used 44.7 kJ against 73.1 kJ (−39%), and 1.52 J against 2.72 J per decoded token (−44%). The load moves from the CPU to the GPU: the GPU drew 141 W against 119 W while busy (peak 173 W, under its 180 W limit), the CPU package 69 W against 99 W. We measured only the GPU and the CPU package.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/fig1-decode-by-kind-dark.png">
@@ -138,7 +147,7 @@ The hybrid's (W4A8, see section 2):
 strata: prompt kernels: chunks of 3072 tokens or more run 40 of 40 layers on the fused kernels; shorter chunks run 40 on the staged fused entry.
 ```
 
-**0.1.83's page-locked tier.** Engine 0.1.83 gave Ultra a page-locked tier: about 19 GiB of RAM that holds the experts without a slot and some of the coldest cached ones, and that the prompt path reads by DMA. In a same-slot A/B (`STRATA_Q4S_PCIE_TIER=0` turns it off), the tier made Ultra's prefill 22–30% faster (with it off, prefill was within 3% of 0.1.79) and agent runs 5–14% shorter. The decode geometric mean did not change (116.9 against 117.2 tok/s), but single kinds moved by up to 11% either way, and the share of experts found in VRAM fell from 82% to 68% in default mode; we did not find out why. This is why the hybrid's prefill lead shrank from about 2 times on 0.1.79 to about 1.6 times.
+**0.1.83's page-locked tier.** Engine 0.1.83 gave Ultra a page-locked tier: about 19 GiB of RAM that holds the experts without a slot and some of the coldest cached ones, and that the prompt path reads by DMA. In a same-slot A/B (`STRATA_Q4S_PCIE_TIER=0` turns it off), the tier made Ultra's prefill 22–30% faster (with it off, prefill was within 3% of 0.1.79) and runs of the old agent test 5–14% shorter. The decode geometric mean did not change (116.9 against 117.2 tok/s), but single kinds moved by up to 11% either way, and the share of experts found in VRAM fell from 82% to 68% in default mode; we did not find out why. This is why the hybrid's prefill lead shrank from about 2 times on 0.1.79 to about 1.6 times.
 
 ## 5. Deterministic mode, part 1: two hidden conditions
 
@@ -244,14 +253,14 @@ With our own launcher config (section 1; engine 0.1.83, December 17; default mod
 | Tuned (`--spec 4 --spec-min-p 0.7`, 4-bit head, vocabulary subset) | 76.8 / 110.0 / 161.0 / 124.2 / 141.3 | 119.0 (+39%) | 2,468 |
 
 - The gain is in new code, JSON and thinking (+49–72% tuned) and prose (+20%). Code edits barely move (+6%), because lookup drafts already give 152 tok/s there. The MTP head costs 180–270 slots.
-- Window 4 needs the threshold: without it, prose lost 9% and code edits 20% (0.1.79). Window 5 kept single-stream decode level, but made 2, 4 and 6 concurrent agents take 11–19% longer and slowed decode at 100K context by 23%.
+- Window 4 needs the threshold: without it, prose lost 9% and code edits 20% (0.1.79). Window 5 kept single-stream decode level, but made 2, 4 and 6 concurrent agents take 11–19% longer in the old agent test, and slowed decode at 100K context by 23%.
 - Why Auto turns it off: the rule (`MTP_AUTO_OFF_BUILDS` in `qwen4_fit.py`, unchanged through 0.2.35) rests on a December 5 measurement on engine 0.1.75.1. Its reason: the per-user expert usage profile, read at every start and written at every exit, gets trained by long prompts, and the draft layer's decode then falls behind (on an RTX 4060 Ti 16 GB, 17 tok/s against 22). That measurement predates 0.2.32, which moved every Qwen4 build on NVIDIA to the main `strata` engine. For a similar AMD rule, the 0.2.34 code notes that it "was measured on strata-q4-lite"; 0.2.34 measured it again on the main engine per card class and now starts MTP for .strata tiers that spill on RX 6000 and RX 7000 cards. The CUDA rule for Ultra kept its December 5 basis.
 - The main engine keeps no such profile between starts. The 0.1.83 and 0.1.84 binaries take `--expert-profile` to read a profile and `--expert-profile-save` to write one; our Ultra starts pass only the first, and Ultra's `profile.bin` is dated December 14, when we installed Ultra, unchanged through every run in this post. Within one run, the long prompts above slowed both arms alike. We reported all this in [#10340](https://github.com/Niko1221/Strata/issues/10340) (December 19). Related reports: [#9803](https://github.com/Niko1221/Strata/issues/9803) (RX 6950 XT, +25–30% with MTP turned on by hand) and [#8059](https://github.com/Niko1221/Strata/issues/8059) (a 16 GB laptop, best at window 3 with a 0.50–0.55 threshold). The cards differ too: the 5060 Ti is sm_120 with 448 GB/s, the 4060 Ti sm_89 with 288 GB/s.
 
 ## 8. Smaller findings
 
 - **`--vision cpu` is ignored** ([#9816](https://github.com/Niko1221/Strata/issues/9816)). Moving the picture reader to the CPU through the install config frees 200–470 expert slots for Ultra on this card.
-- **`--prefill auto` is slower under agent load.** Fresh prompts were 23–38% faster, but six agents that share an 18K-token system prompt took 17–22% longer (0.1.79): larger chunks moved the checkpoints past the shared prefix. The root cause is [#7919](https://github.com/Niko1221/Strata/issues/7919): Qwen4's short effort system turn keeps the root checkpoint from being taken. [PR #9729](https://github.com/Niko1221/Strata/pull/9729) should fix it. Check micro-benchmark wins under agent load.
+- **`--prefill auto` is slower under agent load.** Fresh prompts were 23–38% faster, but six agents that share an 18K-token system prompt took 17–22% longer in the old agent test (0.1.79): larger chunks moved the checkpoints past the shared prefix. The root cause is [#7919](https://github.com/Niko1221/Strata/issues/7919): Qwen4's short effort system turn keeps the root checkpoint from being taken. [PR #9729](https://github.com/Niko1221/Strata/pull/9729) should fix it. Check micro-benchmark wins under agent load.
 - **Shared system prompts are not reused across conversations** (#7919). System prompts of 3.5K and 9K tokens were "0 reused" every time on 0.1.83. Pinning one with `strata_prefix` brings the first token down to 0.12 s at 3.5K tokens, and to 0.26–0.30 s at 149K.
 - **Conversations parked in RAM do not survive a restart.** This is documented, and proposals exist ([#6936](https://github.com/Niko1221/Strata/issues/6936) with [PR #6937](https://github.com/Niko1221/Strata/pull/6937), [PR #9992](https://github.com/Niko1221/Strata/pull/9992)). After a restart, a 149K-token chat is read again in 42 s, a 223K-token one in 67 s.
 - **`--aux-cpus auto`** was 5–17% slower on the 14700KF. The pool on the P-cores with hyper-threads (14 threads) was 1–3% faster and drew 11–13 W less.
@@ -270,15 +279,16 @@ Everything is in this repository, and [REPRODUCE.md](REPRODUCE.md) says how to u
 - The launcher run config, redacted; the benchmark script; the raw output of the five speed runs behind section 3; and the script that draws both figures from them.
 - For sections 5–7: the hashes of 1,510 replies from 52 server starts (prompts and answers by sha256, not the text), a script that recomputes every determinism count, median and speed ratio in this post from them, and a C-Eval client to repeat the test on your own machine.
 - The start line and environment of every run, every engine line quoted here with its source, and section 7's request lines with a script that recomputes its first table.
+- For section 3's corrected agent test: the script, every request with its reply and timings, and a script that recomputes the numbers.
 
 It does not include weights, Strata's own tools, C-Eval's questions or answers, or the scripts that drove our runs.
 
 ## 11. Limits
 
-- One machine, one card. The speed comparisons use one fresh start per configuration, with decode medians of six runs per kind (three on engine 0.1.79 and in section 7's second table) and one run per prefill size and agent count; the first table in section 7 uses three starts per arm. The determinism results count identical answers over 20–40 questions per pair of starts, and over 35 requests in the extended set.
+- One machine, one card. The speed comparisons use one fresh start per configuration, with decode medians of six runs per kind (three on engine 0.1.79 and in section 7's second table) and one run per prefill size and agent count (two per agent count in section 3's corrected agent test); the first table in section 7 uses three starts per arm. The determinism results count identical answers over 20–40 questions per pair of starts, and over 35 requests in the extended set.
 - The task-level quality data comes from engine 0.1.79, except three AlignBench rounds on 0.1.83. Speed and determinism were re-run on 0.1.83 and 0.1.84.
 - KL is measured against Ultra, not against BF16, which does not fit on this machine.
-- The agent wall times are not equal work, because the builds write turns of different lengths.
+- The corrected agent test has two runs per build and agent count, each with new conversations; at 2–6 agents a build's two runs differ by up to 7 seconds. The builds write replies of different lengths (63–104 tokens per turn at 6 agents), but at 4–6 agents decoding is under a tenth of the time.
 - Determinism: one request at a time, answers up to about 600 tokens, Ultra and Compact (Balanced only from the source), no AMD.
 - MTP: one card and prompts up to 18K tokens; the rule's RTX 4060 Ti and 4090 cases were not rerun on the main engine; the arms with the Control's MTP flags lacked its draft-vocabulary subset (section 7).
 
