@@ -9,7 +9,7 @@ December 19), the request sequences of section 4 engine 0.1.84 (December 20).
 | `../logs/agents-1219/results.jsonl` | In the main post's folder: the agent runs of section 5 (`agU`, `agN`, `agC`, passes F1, O and F2) and of the first three settings of section 3 (`agM1` to `agM3`, pass O), every request with its reply and timings | 3, 5 |
 | `agents-ag4.jsonl` | 12 runs: the other four settings of section 3 (`agM4` to `agM7`), pass O at 1, 2 and 4 agents, in the same format | 3 |
 | `decode-arms.jsonl` | 20 rows: the decode runs behind section 3's cost table, one per kind for `agM1`, `agM2`, `agM3` and `agM6` | 3 |
-| `d9547-replays.jsonl` | 196 rows: the request sequences of section 4, 14 requests per start, 14 starts | 4, 6 |
+| `d9547-replays.jsonl` | 224 rows: the request sequences of section 4, 14 requests per start, 16 starts | 4, 6 |
 | `d9547-engine-lines.txt` | For every start of section 4: the engine's start line, its deterministic-mode line, its verify window and its line for each request, with cache hits, PCIe reads and misses | 4 |
 | `engine-lines.txt` | For every agent run: the engine's start line, its lines on deterministic mode, the PCIe share and the expert cache, and its line for each request, with cache hits, PCIe reads and misses | 1, 3 |
 | `check_claims_c.py` | Re-derives every number from these runs in the post; `check_claims_c.out` is its output | 1, 3–6 |
@@ -21,7 +21,7 @@ python3 -I check_claims_c.py
 ```
 
 It needs Python 3 and nothing else. Each check prints the value the data give and the value the post states, with
-DIFF where they differ, and the last line says whether all agree (74 checks, all agreeing on these files).
+DIFF where they differ, and the last line says whether all agree (80 checks, all agreeing on these files).
 
 ## Labels
 
@@ -51,11 +51,12 @@ Request sequence (`setting`), each a fresh start:
 - `ultra-recipe-mtp-only`: `ultra-recipe` with `--suffix-draft 0 --lookup-max-t 0`;
 - `ultra-recipe-no-drafting`: also without `--mtp`;
 - `hybrid-det`: the hybrid with `--deterministic` and a CPU share of 0, drafting with MTP (`--spec 4`) and the suffix
-  and lookup drafters;
+  and lookup drafters, two starts (`start` 1 and 2);
 - `hybrid-det-mtp-only`: `hybrid-det` with `--suffix-draft 0 --lookup-max-t 0`;
 - `hybrid-det-frozen`: `hybrid-det` with `--adapt-every 0`, so the expert cache stops changing;
 - `hybrid-det-mtp2`: `hybrid-det` with `--spec 2`;
 - `hybrid-det-mtp2-frozen`: `hybrid-det-mtp2` with `--adapt-every 0`;
+- `hybrid-det-mtp2-only`: `hybrid-det-mtp2` with `--suffix-draft 0 --lookup-max-t 0`;
 - `hybrid-det-mtp2-only-frozen`: `hybrid-det-mtp2-frozen` with `--suffix-draft 0 --lookup-max-t 0`;
 - `hybrid-det-no-drafting`: `hybrid-det` without `--mtp` and with `--suffix-draft 0 --lookup-max-t 0`;
 - `hybrid-det-no-drafting-frozen`: `hybrid-det-no-drafting` with `--adapt-every 0`.

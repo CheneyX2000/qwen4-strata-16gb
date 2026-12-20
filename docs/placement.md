@@ -20,9 +20,9 @@ This post explains how that works, measures when it changes answers, and shows w
 ## TL;DR
 
 - **Where an expert runs is part of the computation.** The CPU and the GPU, or two GPU kernels, can round the same expert's arithmetic slightly differently. At temperature 0 that is enough to change a word wherever two candidates score almost the same, and with it every word after. On this setup it happens three ways: on Strata's .strata tiers the cache decides which prompt kernel runs, a share of the prompt can run on the CPU, and the hybrid build's NVFP4 experts come out differently on the CPU and on the GPU.
-- **For the hybrid, repeatable means no expert on the CPU.** Replaying agent conversations in one server process, 12 of 12 repeated turns were identical with every missed expert on the GPU, and 0 of 12 with them on the CPU. In a second request sequence, every answer that changed came from a request in which some experts ran on the CPU: 19 of the 42 such requests changed, and none of the 42 without.
-- **Speculative decoding can quietly break deterministic mode.** Deterministic mode copies missed experts over PCIe into 16 GPU slots per layer. Drafting checks several tokens in one step, so a step can need more slots than that, and the overflow runs on the CPU. With steps of at most 2 tokens (a result we predicted before the run), or with no drafting, the hybrid repeated every answer.
-- **What repeatability costs depends on the format.** On this card, copying an expert over PCIe is slower than computing it on the CPU. The hybrid gives up 27–28% of its decode speed to keep its misses on the GPU, and without drafting another 38%. Ultra's experts give the same last digits on both sides in decode, so Ultra repeats with its misses on the CPU and drafting on.
+- **For the hybrid, repeatable means no expert on the CPU.** Replaying agent conversations in one server process, 12 of 12 repeated turns were identical with every missed expert on the GPU, and 0 of 12 with them on the CPU. In a second request sequence, every answer that changed came from a request in which some experts ran on the CPU: 21 of the 54 such requests changed, and none of the 58 without.
+- **Speculative decoding can quietly break deterministic mode.** Deterministic mode copies missed experts over PCIe into 16 GPU slots per layer. Drafting checks several tokens in one step, so a step can need more slots than that, and the overflow runs on the CPU. With steps of at most 2 tokens (as we predicted before the runs), or with no drafting, the hybrid repeated every answer.
+- **What repeatability costs depends on the format.** On this card, copying an expert over PCIe is slower than computing it on the CPU. The hybrid gives up 27–28% of its decode speed to keep its misses on the GPU, and another 15–16% for drafting steps short enough to fit the slots. Ultra's experts give the same last digits on both sides in decode, so Ultra repeats with its misses on the CPU and drafting on.
 - **A benchmark that replays conversations measures repeatability too.** A server that repeats an answer can continue a conversation it has kept; one that doesn't must read it again. Replayed, the hybrid and Compact-v3 tied at 6 agents (47 s each); with new conversations, the hybrid took 66 s and Compact-v3 84 s.
 
 ## 1. Why the same prompt can get a different answer
@@ -103,18 +103,19 @@ Then the hybrid, in deterministic mode with a CPU share of 0 throughout. The las
 
 | Hybrid, `--deterministic`, CPU share 0 | Coding prompt 1 ×4 | Coding prompt 2 ×4 | Thinking prompt ×3 | Misses run on the CPU, per request |
 |---|---|---|---|---|
-| Drafting on: MTP (`--spec 4`), suffix and lookup | BBCD | BBBB | FFF | 0–12 |
+| Drafting on: MTP (`--spec 4`), suffix and lookup (two starts) | BBCD | BBBB | FFF | 0–12 |
 | MTP only (`--spec 4`) | BBCD | BBBB | FFF | 0–12 |
 | Drafting on, cache frozen (`--adapt-every 0`) | EFFF | CCCD | GGG | 12–1,732 |
 | MTP at `--spec 2`, suffix and lookup on | BBBB | BBBB | FFF | 0 |
 | The same, cache frozen | BBBB | BBBB | HIH | 0–644 |
+| MTP only at `--spec 2` | BBBB | BBBB | FFF | 0 |
 | MTP only at `--spec 2`, cache frozen | BBBB | BBBB | FFF | 0 |
 | No drafting | BBBB | BBBB | FFF | 0 |
 | No drafting, cache frozen | BBBB | BBBB | FFF | 0 |
 
-- **Every changed answer came from a request with experts on the CPU.** Over the six rows with drafting, 19 of the 42 requests in which some missed experts ran on the CPU gave a different answer than without drafting, and none of the 42 requests without. Deterministic mode's start line says that every missed expert is computed on the GPU; with drafting, that holds only while the window fits the slots.
-- **Without drafting, every answer repeated**, with the cache adapting or frozen, and they are the first row's first answers. So a changing cache alone doesn't change the hybrid's answers, as long as every miss stays on the GPU. The first two rows were separate starts and gave the same 14 answers in the same order: the changes follow the requests before them, not chance.
-- **Windows of at most 2 tokens never overflowed.** With MTP alone at `--spec 2`, drafting stayed on (2,801 draft tokens offered, 2,656 accepted), no expert ran on the CPU even with the cache frozen, and every answer equalled the one without drafting. We wrote this prediction down before the run. `--spec 2` alone is not enough: it shortens only MTP's drafts, and with the suffix and lookup drafters on, the window could still reach 12 tokens.
+- **Every changed answer came from a request with experts on the CPU.** Over the eight starts with drafting, 21 of the 54 requests in which some missed experts ran on the CPU gave a different answer than without drafting, and none of the 58 requests without. Deterministic mode's start line says that every missed expert is computed on the GPU; with drafting, that holds only while the window fits the slots.
+- **Without drafting, every answer repeated**, with the cache adapting or frozen, and they are the first row's first answers. So a changing cache alone doesn't change the hybrid's answers, as long as every miss stays on the GPU. The first two rows, three separate starts, gave the same 14 answers in the same order: the changes follow the requests before them, not chance.
+- **Windows of at most 2 tokens never overflowed.** With MTP alone at `--spec 2`, drafting stayed on (in each start, 2,801 draft tokens offered and 2,656 accepted), no expert ran on the CPU, with the cache adapting or frozen, and every answer equalled the one without drafting. We wrote both predictions down before the runs. `--spec 2` alone is not enough: it shortens only MTP's drafts, and with the suffix and lookup drafters on, the window could still reach 12 tokens.
 - **With drafting on, freezing the cache made it worse**: more misses per step meant more overflow, up to 1,732 experts on the CPU in one request, and all 11 answers in that row changed.
 - **The main post's replays fit this.** There, on the hybrid in deterministic mode, 10 of 15 recorded agent turns were identical in one process with MTP and suffix drafts, 14 of 15 with MTP only and 19 of 19 with no drafting (section 5). Fewer turns matched with drafting (10 against 19 of 19, Fisher p ≈ 0.01); the gap between the two drafting settings is within chance (10 against 14 of 15, p ≈ 0.17).
 
@@ -138,11 +139,11 @@ At 4–6 agents this test mostly measures prompt processing under load (main pos
 | Build | Settings that repeated in our tests | Decode cost | Tested |
 |---|---|---|---|
 | Hybrid (NVFP4 experts) | `--deterministic`, `STRATA_PREFILL_CPU_SHARE=0` | 27% | across restarts (main post) and section 3's agent turns; within one process, drafting changed answers of section 4's sequence |
-| Hybrid, within one process | the same, without drafting (no `--mtp`, `--suffix-draft 0 --lookup-max-t 0`) | a further 38% on section 4's requests | section 4's sequence, with the cache adapting or frozen |
+| Hybrid, within one process | the same, with MTP alone at `--spec 2` (`--spec 2 --suffix-draft 0 --lookup-max-t 0`) | a further 15–16% on section 4's requests (38–39% with no drafting) | section 4's sequence, with the cache adapting or frozen |
 | Hybrid, the alternative | `--pcie-frac 1`, `STRATA_PREFILL_CPU_SHARE=0` | 28% | section 3's agent turns, within one process only |
 | Ultra, Compact (.strata tiers) | `--deterministic --pcie-frac 0`, `STRATA_PREFILL_CPU_SHARE=0`, `STRATA_PREFILL_GROUP_GATHER=0` | the misses stay on the CPU (forcing them over PCIe costs 37%); prompt time +4–6% at 6,000 tokens | across restarts, slot counts and request orders (orders on Ultra only), and within one process with drafting on (Ultra, section 4) |
 
-Within one process, Ultra is the faster way to repeatable answers: 113–115 decode tok/s against the hybrid's 78 without drafting (geometric means over section 4's requests). MTP alone at `--spec 2` keeps the hybrid's windows within the slots, but we measured its speed only with the cache frozen, which is no fair comparison.
+Within one process, Ultra is the faster way to repeatable answers: 113–115 decode tok/s with drafting on, against the hybrid's 108 with MTP alone at `--spec 2` and 78 without drafting (geometric means over section 4's requests). With all three drafters on, the hybrid reached 127–128, but then some of its answers changed. The cost of `--spec 2` comes from MTP's shorter guesses, not from switching off the other two drafters: MTP alone at `--spec 4` was as fast as all three (127).
 
 ## 7. Lessons for running and benchmarking offloaded MoE models
 
@@ -156,7 +157,7 @@ Within one process, Ultra is the faster way to repeatable answers: 113–115 dec
 
 ## 8. What could change in Strata
 
-- **Make deterministic mode hold with drafting.** It could give the verify window as many PCIe slots as its tokens can miss (8 per token in each layer), compute the misses that find no slot on the GPU in a second pass, or cap the window at 2 tokens. Until then, `--spec 2 --suffix-draft 0 --lookup-max-t 0` keeps the hybrid's windows within the slots. We posted the measurements and the source lines in the [#9547 thread](https://github.com/Niko1221/Strata/issues/9547#issuecomment-7882269194).
+- **Make deterministic mode hold with drafting.** It could give the verify window as many PCIe slots as its tokens can miss (8 per token in each layer), compute the misses that find no slot on the GPU in a second pass, or cap the window at 2 tokens. Until then, `--spec 2 --suffix-draft 0 --lookup-max-t 0` keeps the hybrid's windows within the slots, at a cost of 15–16% of its decode speed. We posted the measurements and the source lines in the [#9547 thread](https://github.com/Niko1221/Strata/issues/9547#issuecomment-7882269194).
 - **Say when a miss runs on the CPU.** The engine's line for each request counts cache hits and PCIe copies; the experts that ran on the CPU are what is left, and deterministic mode doesn't warn about them. A count of its own, or a warning in deterministic mode, would show this kind of drift at once.
 - **Make `STRATA_PREFILL_GROUP_GATHER=0` part of deterministic mode on the .strata tiers.** It removes the prompt-kernel effect at no measurable cost on short prompts, and for 4–6% more prompt time at 6,000 tokens.
 
@@ -176,10 +177,10 @@ Everything is in the [GitHub repository]({{site.github.repository_url}}), and [p
 
 - One machine, one card and one model; engine 0.1.83 for the agent runs and 0.1.84 for the request sequences.
 - Each setting in section 3 is one start with 12 repeated turns, and the decode costs are one run per kind. The partial result with a frozen cache (4 of 12) was not repeated.
-- Section 4 ran one start per setting (two for Ultra with section 6's settings). Its 14 requests follow one another, so they are not independent samples: 19 of 42 against 0 of 42 is a strong pattern within these sequences, not a rate.
+- Section 4 ran one start per setting (two for Ultra with section 6's settings and for the hybrid with all drafters on). Its 14 requests follow one another, so they are not independent samples: 21 of 54 against 0 of 58 is a strong pattern within these sequences, not a rate.
 - That the GPU and the CPU compute an NVFP4 expert differently is what these runs imply and what Strata's notes describe; we did not compare the two on a single expert.
-- The 16-slot limit comes from the source of Strata 0.2.35, one release after the engine we ran; the runs behave as it predicts, including the one whose outcome we wrote down beforehand.
-- We did not test whether `--pcie-frac 1` without deterministic mode repeats across restarts, how the hybrid behaves with `--deterministic --pcie-frac 0`, or how fast it decodes with MTP alone at `--spec 2` while the cache adapts.
+- The 16-slot limit comes from the source of Strata 0.2.35, one release after the engine we ran; the runs behave as it predicts, including the two whose outcomes we wrote down beforehand.
+- We did not test whether `--pcie-frac 1` without deterministic mode repeats across restarts, or how the hybrid behaves with `--deterministic --pcie-frac 0`.
 - The prompt-kernel mechanism comes from the engine source, checked with the CLI and an offline replay (main post, section 5).
 - The suite's agents work on random words with tool calls.
 
