@@ -1,0 +1,10 @@
+text,ultra top-token probability,agreement 1K %,positions 1K,agreement 120K %,positions 120K
+English,under 0.5,79.167,696,80.09,668
+English,0.5 to 0.9,98.045,358,97.759,357
+English,0.9 or more,100.0,146,100.0,175
+Chinese,under 0.5,74.346,612,78.536,601
+Chinese,0.5 to 0.9,96.901,355,96.501,343
+Chinese,0.9 or more,100.0,233,100.0,256
+Code,under 0.5,73.545,189,83.529,170
+Code,0.5 to 0.9,96.918,292,97.619,294
+Code,0.9 or more,100.0,719,100.0,736

@@ -269,7 +269,7 @@ With our own launcher config (section 1; engine 0.1.83, December 17; default mod
 
 ## 9. Quality, in one paragraph
 
-On 2,869 paired items from nine benchmarks (MMLU-Pro, C-Eval, MGSM in Chinese and English, LiveCodeBench and its agent set, BFCL, RULER, LongBench v2; engine 0.1.79), the hybrid scores +0.9 points against Ultra [−0.2, +2.1]: 163 items only the hybrid got right, 136 only Ultra. That rules out an overall difference of more than about 2 points. On AlignBench, six rounds (three on engine 0.1.79, three on 0.1.83) pool to −3.8 [−9.6, +2.1]: that rules out a net lean of more than about 10 points, but not one of a few points, and the first round's −14 did not replicate. Per token, the KL to Ultra is 0.056 nats at 1K context, and the differences sit where Ultra itself is unsure: where Ultra gives its top token a probability of 0.9 or more, the two agree 99.9–100% of the time. At 120K the two agree more often than at 1K (94.5% against 89.3%), mostly because of copied passages and more confident positions; at equal confidence, agreement does not fall with length. The details are in a companion post for the Qwen community.
+On 2,869 paired items from nine benchmarks (MMLU-Pro, C-Eval, MGSM in Chinese and English, LiveCodeBench and its agent set, BFCL, RULER, LongBench v2; engine 0.1.79), the hybrid scores +0.9 points against Ultra [−0.2, +2.1]: 163 items only the hybrid got right, 136 only Ultra. That rules out an overall difference of more than about 2 points. On AlignBench, six rounds (three on engine 0.1.79, three on 0.1.83) pool to −3.8 [−9.6, +2.1]: that rules out a net lean of more than about 10 points, but not one of a few points, and the first round's −14 did not replicate. Per token, the KL to Ultra is 0.056 nats at 1K context, and the differences sit where Ultra itself is unsure: where Ultra gives its top token a probability of 0.9 or more, the two agree 99.9–100% of the time. At 120K the two agree more often than at 1K (94.5% against 89.3%), mostly because of copied passages and more confident positions; at equal confidence, agreement does not fall with length. The details are in [a companion post](quality.md).
 
 ## 10. Reproduction material
 
@@ -280,6 +280,7 @@ Everything is in this repository, and [REPRODUCE.md](REPRODUCE.md) says how to u
 - For sections 5–7: the hashes of 1,510 replies from 52 server starts (prompts and answers by sha256, not the text), a script that recomputes every determinism count, median and speed ratio in this post from them, and a C-Eval client to repeat the test on your own machine.
 - The start line and environment of every run, every engine line quoted here with its source, and section 7's request lines with a script that recomputes its first table.
 - For the agent runs of sections 3 and 8: the script, every request with its reply and timings, and a script that recomputes their numbers.
+- For section 9: the per-item results, judge verdicts and per-token table behind the [companion post](quality.md), and a script that recomputes its numbers, in `quality/`.
 
 It does not include weights, Strata's own tools, C-Eval's questions or answers, or the scripts that drove our runs.
 

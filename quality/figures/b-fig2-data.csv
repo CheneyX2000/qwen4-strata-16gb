@@ -1,0 +1,8 @@
+pair,items whose outcome differs,C-Eval answers changed,BFCL calls changed
+rerun U def,10.3%,10/150,42/200
+rerun N def,10.0%,13/149,36/200
+N vs U def,12.2%,12/149,54/200
+N vs U def reruns,9.7%,10/150,43/200
+N vs U det,10.0%,12/150,51/200
+def vs det U,8.9%,10/150,37/200
+def vs det N,10.0%,11/149,41/200

@@ -1,0 +1,131 @@
+
+§2 table
+  ok   LCB difficulty: data (20, 50, 30) | post (20, 50, 30)
+  ok   bfcl categories: data 11 | post 11
+  ok   mmlupro categories: data 14 | post 14
+  ok   ceval categories: data 52 | post 52
+  info RULER length x language: [((32768, 'en'), 30), ((32768, 'zh'), 30), ((131072, 'en'), 30), ((131072, 'zh'), 30)]
+  ok   LongBench v2 languages: data {'en': 160} | post {'en': 160}
+  info sum of request times over all task-run rows: 19.6 h (post: about 20 GPU hours)
+
+§3 table: hybrid (n_det) against Ultra (u_det)
+  ok   mmlupro: data (560, '79.6', '80.0', '-0.4 [-3.0, +2.3]', '29 / 31') | post (560, '79.6', '80.0', '-0.4 [-3.0, +2.3]', '29 / 31')
+  ok   ceval: data (560, '89.6', '88.9', '+0.7 [-1.4, +2.9]', '21 / 17') | post (560, '89.6', '88.9', '+0.7 [-1.4, +2.9]', '21 / 17')
+  ok   mgsm_zh: data (250, '91.2', '92.0', '-0.8 [-3.6, +2.0]', '6 / 8') | post (250, '91.2', '92.0', '-0.8 [-3.6, +2.0]', '6 / 8')
+  ok   mgsm_en: data (250, '96.8', '96.8', '+0.0 [-2.4, +2.4]', '5 / 5') | post (250, '96.8', '96.8', '+0.0 [-2.4, +2.4]', '5 / 5')
+  ok   lcb: data (100, '60.0', '54.0', '+6.0 [-2.0, +14.0]', '11 / 5') | post (100, '60.0', '54.0', '+6.0 [-2.0, +14.0]', '11 / 5')
+  ok   bfcl: data (837, '78.9', '76.9', '+1.9 [-0.7, +4.4]', '68 / 52') | post (837, '78.9', '76.9', '+1.9 [-0.7, +4.4]', '68 / 52')
+  ok   lcb_agent: data (32, '46.9', '46.9', '+0.0 [-18.8, +18.8]', '4 / 4') | post (32, '46.9', '46.9', '+0.0 [-18.8, +18.8]', '4 / 4')
+  ok   ruler: data (120, '96.7', '99.2', '-2.5 [-6.7, +0.8]', '1 / 4') | post (120, '96.7', '99.2', '-2.5 [-6.7, +0.8]', '1 / 4')
+  ok   longbench2: data (160, '54.4', '49.4', '+5.0 [-1.3, +11.3]', '18 / 10') | post (160, '54.4', '49.4', '+5.0 [-1.3, +11.3]', '18 / 10')
+  ok   pooled, items concatenated in table order: data (2869, '+0.9 [-0.2, +2.1]', '163 / 136') | post (2869, '+0.9 [-0.2, +2.1]', '163 / 136')
+  info pooled, stratified bootstrap: [-0.2, +2.1]
+
+§3 bullets
+  ok   agent submissions hybrid / Ultra: data (16, 18) | post (16, 18)
+  ok   agent mean turns: data (5.9, 5.6) | post (5.9, 5.6)
+  ok   agent malformed tool calls: data (0, 0) | post (0, 0)
+  ok   BFCL wrong number of calls: data (69, 81) | post (69, 81)
+  ok   BFCL wrong arguments or function: data (64, 64) | post (64, 64)
+  info BFCL other failures (no reason recorded): 44 / 48
+  info RULER discordant items by kind: [('mv', 1), ('vt', 4)]
+  ok   RULER discordant items: data 5 | post 5
+  ok   LongBench cut at the answer limit: data (31, 45) | post (31, 45)
+  ok   LongBench, neither cut: data (107, '-0.9 [-7.5, +4.7]') | post (107, '-0.9 [-7.5, +4.7]')
+  default-mode subsets, n_def against u_def
+  ok   default ceval: data (300, '+1.3 [-1.7, +4.3]') | post (300, '+1.3 [-1.7, +4.3]')
+  ok   default bfcl: data (399, '+2.3 [-2.0, +6.5]') | post (399, '+2.3 [-2.0, +6.5]')
+  ok   default ruler: data (40, '+5.0 [+0.0, +12.5]') | post (40, '+5.0 [+0.0, +12.5]')
+  ok   default lcb: data (40, '-7.5 [-20.0, +5.0]') | post (40, '-7.5 [-20.0, +5.0]')
+  info ceval n_def - n_det: n 300 -0.3 [-3.3, +2.7]
+  info ceval u_def - u_det: n 300 -1.0 [-3.7, +1.7]
+  info bfcl n_def - n_det: n 399 -1.5 [-4.5, +1.5]
+  info bfcl u_def - u_det: n 399 +1.0 [-2.3, +4.3]
+  info ruler n_def - n_det: n 40 +2.5 [+0.0, +7.5]
+  info ruler u_def - u_det: n 40 -5.0 [-12.5, +0.0]
+  info lcb n_def - n_det: n 40 -7.5 [-20.0, +5.0]
+  info lcb u_def - u_det: n 40 +12.5 [-2.5, +27.5]
+  ok   mode comparisons that include zero: data 8/8 | post 8/8
+  info C-Eval n_det_r2 vs n_det: identical text 39/40, answers changed 1
+  info C-Eval n_det_r3 vs n_det: identical text 39/40, answers changed 1
+  info C-Eval n_det_r3 vs n_det_r2: identical text 40/40, answers changed 0
+  info C-Eval u_det_r2 vs u_det: identical text 0/40, answers changed 2
+  info C-Eval u_det_r3 vs u_det_r2: identical text 2/40, answers changed 1
+  info C-Eval u_det_r3 vs u_det: identical text 0/40, answers changed 1
+  info C-Eval u_det_a0_h2 vs u_det_a0_h1: identical text 40/40, answers changed 0
+  ok   hybrid det restart, same order: identical texts: data 40 | post 40
+  ok   Ultra det restarts (auto share): identical texts, answers changed (max over pairs): data (2, 1, 2) | post (2, 1, 2)
+  ok   Ultra det restart with the share at 0: identical texts: data 40 | post 40
+
+§4 noise table (items both default-mode reruns covered)
+  ok   items per task: data (150, 200, 20) | post (150, 200, 20)
+  ok   restart, Ultra default: data ('10.3%', '10/150', '42/200') | post ('10.3%', '10/150', '42/200')
+  ok   restart, hybrid default: data ('10.0%', '13/149', '36/200') | post ('10.0%', '13/149', '36/200')
+  ok   hybrid vs Ultra default (two pairs): data [('12.2%', '12/149', '54/200'), ('9.7%', '10/150', '43/200')] | post [('12.2%', '12/149', '54/200'), ('9.7%', '10/150', '43/200')]
+  ok   hybrid vs Ultra det: data ('10.0%', '12/150', '51/200') | post ('10.0%', '12/150', '51/200')
+  ok   default vs det, same build (Ultra, hybrid): data (('8.9%', '10/150', '37/200'), ('10.0%', '11/149', '41/200')) | post (('8.9%', '10/150', '37/200'), ('10.0%', '11/149', '41/200'))
+
+§5 per token, 1K context
+  ok   KL per text: data ('0.065', '0.073', '0.031') | post ('0.065', '0.073', '0.031')
+  ok   KL mean: data 0.056 | post 0.056
+  ok   top-1 agreement, all positions: data 89.3% | post 89.3%
+  info floor u_def_vs_u_det: KL 0.0150, agreement 94.43%
+  info floor n_def_vs_n_det: KL 0.0176, agreement 94.07%
+  ok   floor KL and agreement, Ultra then hybrid: data (('0.015', '94.4%'), ('0.018', '94.1%')) | post (('0.015', '94.4%'), ('0.018', '94.1%'))
+  info ratios to the floors: [3.1955, 3.7526]
+  ok   builds apart, times either floor: data ('3.2', '3.8') | post ('3.2', '3.8')
+  info floor, both builds averaged: KL 0.0163, agreement 94.25%; ratio KL 3.45, Ultra-only ratio 3.75
+  ok   perplexity ratio (mean of three): data 1.005 | post 1.005
+  info accuracy gaps hybrid - Ultra, points: [0.1, 0.55, 0.3]
+  ok   largest accuracy gap within 0.6 points: data True | post True
+  info en: <0.5: n 1170 agree 77.5% KL 0.0842; 0.5-0.9: n 590 agree 98.0% KL 0.0487; >=0.9: n 240 agree 100.0% KL 0.0081
+  info zh: <0.5: n 1039 agree 75.8% KL 0.1099; 0.5-0.9: n 585 agree 97.3% KL 0.0494; >=0.9: n 376 agree 100.0% KL 0.0078
+  info code: <0.5: n 392 agree 77.6% KL 0.0952; 0.5-0.9: n 475 agree 97.1% KL 0.0449; >=0.9: n 1133 agree 100.0% KL 0.0026
+  ok   positions with Ultra >= 0.9: agreeing / all: data (1749, 1749) | post (1749, 1749)
+  ok   positions with Ultra < 0.5: data 2601 | post 2601
+  ok   agreement where Ultra < 0.5 (range over texts): data (76, 78) | post (76, 78)
+  ok   KL where Ultra >= 0.9, range: data ('0.003', '0.008') | post ('0.003', '0.008')
+  ok   KL where Ultra < 0.5, range: data ('0.084', '0.110') | post ('0.084', '0.110')
+  ok   Ultra right and hybrid wrong / the reverse: data (104, 123) | post (104, 123)
+  ok   next-token accuracy, Ultra / hybrid, mean of texts: data ('55.6', '55.9') | post ('55.6', '55.9')
+
+§6 long context
+  ok   short: agreement, mean KL (all positions): data ('89.3%', '0.056') | post ('89.3%', '0.056')
+  ok   long: agreement, mean KL (all positions): data ('94.5%', '0.030') | post ('94.5%', '0.030')
+  ok   short: agreement on new text (first 1,200): data ('87.3', '86.0', '95.1') | post ('87.3', '86.0', '95.1')
+  ok   long: agreement on new text (first 1,200): data ('88.3', '88.3', '97.1') | post ('88.3', '88.3', '97.1')
+  ok   short: agreement on copied text (last 800), range: data ('84.6', '94.6') | post ('84.6', '94.6')
+  ok   long: agreement on copied text (last 800), range: data ('98.9', '99.8') | post ('98.9', '99.8')
+  info KL on new text 1K -> 120K: en 0.0622 -> 0.0484 (-22%), zh 0.0791 -> 0.0608 (-23%), code 0.0270 -> 0.0242 (-10%)
+  ok   new-text agreement gain, range (points): data ('0.9', '2.3') | post ('0.9', '2.3')
+  ok   new-text KL drop, range (%): data (10, 23) | post (10, 23)
+  ok   English new text, positions with Ultra >= 0.9, 1K -> 120K: data (146, 175) | post (146, 175)
+  ok   en new text, agreement by bin (1K, 120K): data ('79.2', '80.1', '98.0', '97.8', '100.0', '100.0') | post ('79.2', '80.1', '98.0', '97.8', '100.0', '100.0')
+  info en all bins (1K, 120K): ['79.2', '80.1', '98.0', '97.8', '100.0', '100.0']
+  ok   zh new text, agreement by bin (1K, 120K): data ('74.3', '78.5') | post ('74.3', '78.5')
+  info zh all bins (1K, 120K): ['74.3', '78.5', '96.9', '96.5', '100.0', '100.0']
+  ok   code new text, agreement by bin (1K, 120K): data ('73.5', '83.5') | post ('73.5', '83.5')
+  info code all bins (1K, 120K): ['73.5', '83.5', '96.9', '97.6', '100.0', '100.0']
+  ok   short next-token accuracy, Ultra / hybrid: data ('42.30 / 42.40', '47.55 / 48.10', '76.95 / 77.25') | post ('42.30 / 42.40', '47.55 / 48.10', '76.95 / 77.25')
+  ok   long next-token accuracy, Ultra / hybrid: data ('67.35 / 67.40', '69.75 / 69.70', '89.10 / 89.15') | post ('67.35 / 67.40', '69.75 / 69.70', '89.10 / 89.15')
+
+§7 AlignBench
+  ok   round 1 wins / ties / losses: data (69, 34, 97) | post (69, 34, 97)
+  ok   round 1 net: data -14.0 [-26.5, -2.0] | post -14.0 [-26.5, -2.0]
+  ok   rounds 2, 3: data ['-1.0', '-3.5'] | post ['-1.0', '-3.5']
+  ok   rounds 1-3 pooled: data -6.2 [-14.2, +1.8] | post -6.2 [-14.2, +1.8]
+  ok   rounds 4-6: data ['+8.5', '-10.0', '-2.5'] | post ['+8.5', '-10.0', '-2.5']
+  ok   rounds 4-6 pooled: data -1.3 [-8.8, +6.5] | post -1.3 [-8.8, +6.5]
+  ok   six rounds wins / ties / losses: data (452, 251, 497) | post (452, 251, 497)
+  ok   six rounds pooled: data ('-3.8 [-9.6, +2.1]', 200) | post ('-3.8 [-9.6, +2.1]', 200)
+  ok   between-round correlations: range: data ('-0.06', '+0.21') | post ('-0.06', '+0.21')
+  ok   mean between-round correlation: data 0.08 | post 0.08
+  ok   half-width with endless rounds, 1.96 sqrt(r var / 200): data 3.4 | post 3.4
+  info same model against itself, new seed (hybrid, Ultra): ['+3.0', '-5.5']
+  ok   same model against itself moves 3-6 points: data True | post True
+  ok   knowledge categories, rounds 1-3: data -12.7 [-24.3, -0.7] | post -12.7 [-24.3, -0.7]
+  ok   knowledge categories, rounds 4-6: data -3.3 [-14.7, +7.7] | post -3.3 [-14.7, +7.7]
+  ok   mean answer length, hybrid / Ultra, n_det..n_det_s2 (characters): data (991, 998) | post (991, 998)
+  ok   mean answer length, hybrid / Ultra, n_det_s3..n_det_s5 (characters): data (999, 1008) | post (999, 1008)
+
+0 mismatches: []

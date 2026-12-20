@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="475" viewBox="0 0 760 475" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Hybrid minus Ultra, benchmark by benchmark</title>
+<desc id="d">Forest plot of hybrid minus Ultra in points with 95% intervals. MMLU-Pro, English −0.4 [−3.0, +2.3]; C-Eval, Chinese +0.7 [−1.4, +2.9]; MGSM, Chinese −0.8 [−3.6, +2.0]; MGSM, English 0.0 [−2.4, +2.4]; LiveCodeBench +6.0 [−2.0, +14.0]; BFCL v3 +1.9 [−0.7, +4.4]; LCB agent, ≤ 8 turns 0.0 [−18.8, +18.8]; RULER-style retrieval −2.5 [−6.7, +0.8]; LongBench v2 +5.0 [−1.3, +11.3]; All nine +0.9 [−0.2, +2.1]. Every interval includes zero.</desc>
+<rect width="760" height="475" fill="#ffffff"/>
+<text x="16.0" y="28.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Hybrid minus Ultra, benchmark by benchmark</text>
+<text x="16.0" y="48.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">Points, with paired-bootstrap 95% intervals; engine 0.1.79, deterministic mode</text>
+<text x="612.0" y="76.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Difference [95% CI]</text>
+<text x="218.0" y="76.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">Benchmark (items)</text>
+<line x1="230.5" y1="84.0" x2="230.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="230.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">−20</text>
+<line x1="275.5" y1="84.0" x2="275.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="275.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">−15</text>
+<line x1="320.5" y1="84.0" x2="320.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="320.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">−10</text>
+<line x1="365.5" y1="84.0" x2="365.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="365.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">−5</text>
+<text x="410.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">0</text>
+<line x1="455.5" y1="84.0" x2="455.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="455.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">+5</text>
+<line x1="500.5" y1="84.0" x2="500.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="500.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">+10</text>
+<line x1="545.5" y1="84.0" x2="545.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="545.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">+15</text>
+<line x1="590.5" y1="84.0" x2="590.5" y2="373.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="590.0" y="391.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">+20</text>
+<line x1="410.5" y1="84.0" x2="410.5" y2="373.0" stroke="#c2c2c2" stroke-width="1.5"/>
+<line x1="30" y1="337.0" x2="744" y2="337.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="218.0" y="104.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">MMLU-Pro, English (560)</text>
+<g><title>MMLU-Pro, English: −0.4 points [−3.0, +2.3], n = 560</title>
+<line x1="382.7" y1="100" x2="430.9" y2="100" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="406.8" cy="100" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="104.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">−0.4 [−3.0, +2.3]</text>
+<text x="218.0" y="131.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">C-Eval, Chinese (560)</text>
+<g><title>C-Eval, Chinese: +0.7 points [−1.4, +2.9], n = 560</title>
+<line x1="397.1" y1="127" x2="435.7" y2="127" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="416.4" cy="127" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="131.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">+0.7 [−1.4, +2.9]</text>
+<text x="218.0" y="158.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">MGSM, Chinese (250)</text>
+<g><title>MGSM, Chinese: −0.8 points [−3.6, +2.0], n = 250</title>
+<line x1="377.6" y1="154" x2="428.0" y2="154" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="402.8" cy="154" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="158.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">−0.8 [−3.6, +2.0]</text>
+<text x="218.0" y="185.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">MGSM, English (250)</text>
+<g><title>MGSM, English: 0.0 points [−2.4, +2.4], n = 250</title>
+<line x1="388.4" y1="181" x2="431.6" y2="181" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="410.0" cy="181" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="185.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">0.0 [−2.4, +2.4]</text>
+<text x="218.0" y="212.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">LiveCodeBench (100)</text>
+<g><title>LiveCodeBench: +6.0 points [−2.0, +14.0], n = 100</title>
+<line x1="392.0" y1="208" x2="536.0" y2="208" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="464.0" cy="208" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="212.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">+6.0 [−2.0, +14.0]</text>
+<text x="218.0" y="239.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">BFCL v3 (837)</text>
+<g><title>BFCL v3: +1.9 points [−0.7, +4.4], n = 837</title>
+<line x1="403.5" y1="235" x2="449.8" y2="235" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="427.2" cy="235" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="239.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">+1.9 [−0.7, +4.4]</text>
+<text x="218.0" y="266.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">LCB agent, ≤ 8 turns (32)</text>
+<g><title>LCB agent, ≤ 8 turns: 0.0 points [−18.8, +18.8], n = 32</title>
+<line x1="241.2" y1="262" x2="578.8" y2="262" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="410.0" cy="262" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="266.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">0.0 [−18.8, +18.8]</text>
+<text x="218.0" y="293.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">RULER-style retrieval (120)</text>
+<g><title>RULER-style retrieval: −2.5 points [−6.7, +0.8], n = 120</title>
+<line x1="350.0" y1="289" x2="417.5" y2="289" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="387.5" cy="289" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="293.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">−2.5 [−6.7, +0.8]</text>
+<text x="218.0" y="320.5" font-size="13" fill="#191919" text-anchor="end" font-weight="400">LongBench v2 (160)</text>
+<g><title>LongBench v2: +5.0 points [−1.3, +11.3], n = 160</title>
+<line x1="398.8" y1="316" x2="511.2" y2="316" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="455.0" cy="316" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="320.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">+5.0 [−1.3, +11.3]</text>
+<text x="218.0" y="361.5" font-size="13" fill="#191919" text-anchor="end" font-weight="600">All nine (2,869)</text>
+<g><title>All nine: +0.9 points [−0.2, +2.1], n = 2,869</title>
+<line x1="408.4" y1="357" x2="429.1" y2="357" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<path d="M418.5,350L425.4698501219937,357L418.5,364L411.4698501219937,357Z" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</g>
+<text x="612.0" y="361.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="font-variant-numeric: tabular-nums">+0.9 [−0.2, +2.1]</text>
+<text x="230.0" y="413.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">← Ultra better</text>
+<text x="590.0" y="413.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">Hybrid better →</text>
+<text x="16.0" y="443.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">Each benchmark: the same items with the same seeds on both builds; the interval resamples items (4,000 resamples).</text>
+<text x="16.0" y="459.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">All nine: the 2,869 items pooled, each counting once. Hybrid: Ultra with RadixArk's NVFP4 experts.</text>
+</svg>

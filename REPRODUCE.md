@@ -14,6 +14,7 @@ i7-14700KF, 64 GB DDR5, Linux, Strata 0.2.31 and 0.2.33 and the engine of 0.2.34
 | `figures/` | Figures 1 and 2 (SVG and PNG, light and dark), the CSVs behind them and behind section 3's tables, and `make_figures.py` | 3, 4 |
 | `determinism/` | Reply hashes of 52 server starts, `check_claims.py`, which recomputes every determinism number of the post, and `ceval20.py`, a C-Eval client for your own runs. Its README lists the runs. | 5–7 |
 | `logs/` | `start-lines.txt`, the start line and environment of every run; `EXCERPTS.md`, every engine line the post quotes, with its source; section 7's request lines and `s4b_table.py`, which recomputes its first table; `agents-1219/`, every request, reply and timing of the agent runs of sections 3 and 8, and `agents_table.py`, which recomputes their numbers | 2–8 |
+| `quality/` | The data behind the companion post on quality, [quality.md](quality.md): per-item results, judge verdicts, the per-token table, `check_claims_b.py`, which recomputes that post's numbers, and its three figures. [Its README](quality/README.md) describes the files. | 9 |
 
 The scripts need Python 3. Everything except the pack scripts uses only the standard library; those need numpy and an
 installed Strata Control (its bundled gguf-py and `tools/iq_pack.py`).
@@ -112,7 +113,8 @@ of the script; it reads the `suite`, `case`, `decode_tps`, `ttft`, `prompt_token
 
 - Model weights. Build them as above.
 - Strata itself, and its tools.
-- The quality data of section 9 and the per-token KL (a companion post).
+- For the companion post: the benchmarks' questions and answer keys, our replies (only keys that stand for them),
+  the harness that ran and graded the benchmarks, and the judge's prompt (see `quality/README.md`).
 - Section 5's CLI runs (slot bisection, the Compact table) and the hybrid's agent replays; section 8's
   measurements other than the shared system prompts; the power readings.
 - The scripts that drove our runs, which pause and restore the machine's own server and depend on local tooling.
@@ -120,7 +122,8 @@ of the script; it reads the `suite`, `case`, `decode_tps`, `ttft`, `prompt_token
 
 ## License
 
-The scripts (`*.py`, `*.sh`) are under the Apache License 2.0 (`LICENSE`). Everything else here, the write-up, data,
+The scripts (`*.py`, `*.sh`) are under the Apache License 2.0 (`LICENSE`). Everything else here, the two write-ups, data,
 logs, figures and notes, is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Not included, and under their
-own terms: RadixArk's checkpoint (Apache 2.0), Strata and its tools, C-Eval (CC BY-NC-SA 4.0; only item ids and
-hashes are here) and the LongBench v2 documents (only hashes).
+own terms: RadixArk's checkpoint (Apache 2.0), Strata and its tools, and the benchmarks' questions, answers and
+documents, of which only item ids and hashes are here: C-Eval (CC BY-NC-SA 4.0), MGSM (CC BY-SA 4.0), LongBench v2
+and the other benchmarks of the companion post.

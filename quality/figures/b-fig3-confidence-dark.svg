@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="466" viewBox="0 0 740 466" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">At equal confidence, agreement does not fall at 120K</title>
+<desc id="d">Dot plot, agreement at 1K and 120K context per text and confidence bin. English under 0.5: 79.2% to 80.1%; English 0.5 to 0.9: 98.0% to 97.8%; English 0.9 or more: 100.0% to 100.0%; Chinese under 0.5: 74.3% to 78.5%; Chinese 0.5 to 0.9: 96.9% to 96.5%; Chinese 0.9 or more: 100.0% to 100.0%; Code under 0.5: 73.5% to 83.5%; Code 0.5 to 0.9: 96.9% to 97.6%; Code 0.9 or more: 100.0% to 100.0%.</desc>
+<rect width="740" height="466" fill="#191919"/>
+<text x="16.0" y="28.0" font-size="16" fill="#efefef" text-anchor="start" font-weight="600">At equal confidence, agreement does not fall at 120K</text>
+<text x="16.0" y="48.0" font-size="12.5" fill="#9c9c9c" text-anchor="start" font-weight="400">Top-1 agreement of the hybrid with Ultra on new text, by the probability Ultra gives its top token</text>
+<circle cx="21" cy="71" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<text x="32.0" y="75.0" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400">1K context</text>
+<circle cx="125.875" cy="71" r="5" fill="#338ced"/>
+<text x="136.9" y="75.0" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400">120K context</text>
+<text x="522.0" y="98.0" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">1K → 120K</text>
+<text x="724.0" y="98.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">positions</text>
+<text x="170.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">70%</text>
+<line x1="225.5" y1="92.0" x2="225.5" y2="372.0" stroke="#303030" stroke-width="1"/>
+<text x="225.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">75%</text>
+<line x1="280.5" y1="92.0" x2="280.5" y2="372.0" stroke="#303030" stroke-width="1"/>
+<text x="280.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">80%</text>
+<line x1="335.5" y1="92.0" x2="335.5" y2="372.0" stroke="#303030" stroke-width="1"/>
+<text x="335.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">85%</text>
+<line x1="390.5" y1="92.0" x2="390.5" y2="372.0" stroke="#303030" stroke-width="1"/>
+<text x="390.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">90%</text>
+<line x1="445.5" y1="92.0" x2="445.5" y2="372.0" stroke="#303030" stroke-width="1"/>
+<text x="445.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">95%</text>
+<line x1="500.5" y1="92.0" x2="500.5" y2="372.0" stroke="#303030" stroke-width="1"/>
+<text x="500.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400" style="font-variant-numeric: tabular-nums">100%</text>
+<line x1="169.5" y1="92.0" x2="169.5" y2="372.0" stroke="#474747" stroke-width="1"/>
+<text x="16.0" y="104.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">English</text>
+<text x="158.0" y="126.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">under 0.5</text>
+<g><title>English, Ultra under 0.5: 79.2% at 1K (696 positions), 80.1% at 120K (668)</title>
+<line x1="270.8" y1="122" x2="281.0" y2="122" stroke="#474747" stroke-width="2"/>
+<circle cx="270.8" cy="122" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="281.0" cy="122" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="126.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">79.2 → 80.1</text>
+<text x="724.0" y="126.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">696 / 668</text>
+<text x="158.0" y="148.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">0.5 to 0.9</text>
+<g><title>English, Ultra 0.5 to 0.9: 98.0% at 1K (358 positions), 97.8% at 120K (357)</title>
+<line x1="478.5" y1="144" x2="475.4" y2="144" stroke="#474747" stroke-width="2"/>
+<circle cx="478.5" cy="144" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="475.4" cy="144" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="148.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">98.0 → 97.8</text>
+<text x="724.0" y="148.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">358 / 357</text>
+<text x="158.0" y="170.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">0.9 or more</text>
+<g><title>English, Ultra 0.9 or more: 100.0% at 1K (146 positions), 100.0% at 120K (175)</title>
+<circle cx="500.0" cy="166" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="500.0" cy="166" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="170.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">100.0 → 100.0</text>
+<text x="724.0" y="170.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">146 / 175</text>
+<text x="16.0" y="200.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">Chinese</text>
+<text x="158.0" y="222.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">under 0.5</text>
+<g><title>Chinese, Ultra under 0.5: 74.3% at 1K (612 positions), 78.5% at 120K (601)</title>
+<line x1="217.8" y1="218" x2="263.9" y2="218" stroke="#474747" stroke-width="2"/>
+<circle cx="217.8" cy="218" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="263.9" cy="218" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="222.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">74.3 → 78.5</text>
+<text x="724.0" y="222.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">612 / 601</text>
+<text x="158.0" y="244.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">0.5 to 0.9</text>
+<g><title>Chinese, Ultra 0.5 to 0.9: 96.9% at 1K (355 positions), 96.5% at 120K (343)</title>
+<line x1="465.9" y1="240" x2="461.5" y2="240" stroke="#474747" stroke-width="2"/>
+<circle cx="465.9" cy="240" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="461.5" cy="240" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="244.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">96.9 → 96.5</text>
+<text x="724.0" y="244.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">355 / 343</text>
+<text x="158.0" y="266.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">0.9 or more</text>
+<g><title>Chinese, Ultra 0.9 or more: 100.0% at 1K (233 positions), 100.0% at 120K (256)</title>
+<circle cx="500.0" cy="262" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="500.0" cy="262" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="266.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">100.0 → 100.0</text>
+<text x="724.0" y="266.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">233 / 256</text>
+<text x="16.0" y="296.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">Code</text>
+<text x="158.0" y="318.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">under 0.5</text>
+<g><title>Code, Ultra under 0.5: 73.5% at 1K (189 positions), 83.5% at 120K (170)</title>
+<line x1="209.0" y1="314" x2="318.8" y2="314" stroke="#474747" stroke-width="2"/>
+<circle cx="209.0" cy="314" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="318.8" cy="314" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="318.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">73.5 → 83.5</text>
+<text x="724.0" y="318.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">189 / 170</text>
+<text x="158.0" y="340.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">0.5 to 0.9</text>
+<g><title>Code, Ultra 0.5 to 0.9: 96.9% at 1K (292 positions), 97.6% at 120K (294)</title>
+<line x1="466.1" y1="336" x2="473.8" y2="336" stroke="#474747" stroke-width="2"/>
+<circle cx="466.1" cy="336" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="473.8" cy="336" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="340.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">96.9 → 97.6</text>
+<text x="724.0" y="340.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">292 / 294</text>
+<text x="158.0" y="362.5" font-size="13" fill="#efefef" text-anchor="end" font-weight="400">0.9 or more</text>
+<g><title>Code, Ultra 0.9 or more: 100.0% at 1K (719 positions), 100.0% at 120K (736)</title>
+<circle cx="500.0" cy="358" r="4.5" fill="#191919" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="500.0" cy="358" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+</g>
+<text x="522.0" y="362.5" font-size="12.5" fill="#efefef" text-anchor="start" font-weight="400" style="font-variant-numeric: tabular-nums">100.0 → 100.0</text>
+<text x="724.0" y="362.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400" style="font-variant-numeric: tabular-nums">719 / 736</text>
+<text x="16.0" y="418.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">New text: the first 1,200 of 2,000 teacher-forced positions in each of three fixed texts. The last 800</text>
+<text x="16.0" y="434.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">repeat a passage that sits in the 120K context only, so both builds copy it there; they are left out.</text>
+<text x="16.0" y="450.0" font-size="11.5" fill="#9c9c9c" text-anchor="start" font-weight="400">Engine 0.1.83, deterministic mode. Positions: how many fall in the bin at 1K / at 120K.</text>
+</svg>
