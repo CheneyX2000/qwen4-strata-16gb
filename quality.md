@@ -6,9 +6,11 @@
 
 # Does NVFP4 make Qwen4-35B-A3B dumber? 2,869 paired questions against a 6-bit reference on a 16 GB RTX 5060 Ti
 
-*December 2026. One machine with an RTX 5060 Ti 16 GB; Strata 0.2.31 (engine 0.1.79) for the task scores, engine 0.1.83 for the replication and the per-token measurements. Every number from our runs in sections 2–7 is re-derived by `check_claims_b.py` from the data of section 10.*
+*December 2026. One machine with an RTX 5060 Ti 16 GB; Strata 0.2.31 (engine 0.1.79) for the task scores, engine 0.1.83 for the replication and the per-token measurements. Every number from our runs in sections 2–7 is re-derived by `check_claims_b.py` from the data of section 12.*
 
-On a 16 GB card, Qwen4-35B-A3B runs with most of its routed experts in system RAM. If you use [Strata](https://github.com/Niko1221/Strata), the realistic choice is between its Ultra tier (about 6.2 bits per weight) and a hybrid that keeps Ultra's trunk byte for byte and swaps in [RadixArk's NVFP4 experts](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) (4.5 bits per weight). The hybrid decodes 1.42–1.74 times as fast; the [companion post](README.md) explains why and how to make it repeatable. This post asks the other question: what does the hybrid give up?
+Quantization stores a model's weights in fewer bits, so that it fits in less memory and runs faster, at some cost in accuracy. How much it costs is the hard part to measure: two runs of the same model can disagree on a surprising share of answers, so a small benchmark can show a difference that isn't there, or miss one that is.
+
+This post measures it for one concrete choice. On a 16 GB card, Qwen4-35B-A3B runs with most of its routed experts in system RAM. If you use [Strata](https://github.com/Niko1221/Strata), the realistic choice is between its Ultra tier (about 6.2 bits per weight) and a hybrid that keeps Ultra's trunk byte for byte and swaps in [RadixArk's NVFP4 experts](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) (4.5 bits per weight). The hybrid decodes 1.42–1.74 times as fast; the [companion post](README.md) explains why and how to make it repeatable. This post asks the other question: what does the hybrid give up? Along the way it shows how large the noise is in such comparisons, and how to see past it (section 9).
 
 ## TL;DR
 
@@ -28,7 +30,7 @@ The literature also says where 4-bit formats tend to hurt: long contexts ([Mekal
 
 - **One difference.** Both builds load the same trunk file: attention, the shared expert, embeddings and the n-gram embeddings are Ultra's, byte for byte. Only the 10,240 routed experts differ: Ultra's (Strata's Q4S format, about 6.2 bits per weight, its hottest experts at 8 bits) against RadixArk's NVFP4 (4.5 bits per weight). The companion post describes the build.
 - **Four configurations.** Each build in default and in deterministic mode, with the same tuned launcher configuration (MTP drafting, window 4). The main comparison uses deterministic mode, so that a rerun repeats the hybrid's answers; a default-mode subset checks that the conclusion does not depend on it (section 3).
-- **Paired items.** Both builds answer the same items with the same seeds. Differences are hybrid minus Ultra in points, with 95% intervals from a paired bootstrap over items.
+- **Paired items.** Both builds answer the same items with the same seeds, so each item is a small experiment of its own, and only the items that one build gets right and the other wrong carry information about a difference. Differences are hybrid minus Ultra in points, with 95% intervals from a paired bootstrap over items: resampling the items many times shows how far the difference could move by chance alone.
 - **Open-ended answers.** GPT-6.2 Sol judged each pair blind, twice with the positions swapped; opposite verdicts count as a tie. Net win = hybrid's wins minus Ultra's, as a share of items.
 
 | Ability | Benchmark | Items | Decoding | Scored by |
@@ -99,7 +101,7 @@ On the same 370 items (C-Eval 150, BFCL 200, LiveCodeBench 20), we counted the i
 
 ## 5. Per token: the differences sit where Ultra is unsure
 
-We fed both builds three fixed texts (English, Chinese, code) and read the full next-token distribution at 2,000 positions each, with 1K or 120K tokens of context in front (Strata's `STRATA_LOGITS_DUMP`; method note at the end of the section).
+We fed both builds three fixed texts (English, Chinese, code) and read the full next-token distribution at 2,000 positions each, with 1K or 120K tokens of context in front (Strata's `STRATA_LOGITS_DUMP`; method note at the end of the section). Two measures compare the distributions: the KL divergence, how far the hybrid's next-token probabilities are from Ultra's (in nats; 0 means identical), and top-1 agreement, how often both put the same token first.
 
 | At 1K context | English | Chinese | Code | Mean |
 |---|---:|---:|---:|---:|
@@ -111,7 +113,7 @@ We fed both builds three fixed texts (English, Chinese, code) and read the full 
 - **Which way.** Ultra predicted the text's actual next token where the hybrid did not at 104 positions, the reverse at 123; next-token accuracy is 55.6% against 55.9% (mean of the three texts). Neither direction dominates.
 - **For scale.** #8939 reports NVFP4 against Q8_0 at KL 0.0858 and 91.05% top-1 agreement. The reference and the texts differ, so compare only the order of magnitude. A distance like this need not show up in task scores: across 28 quantizations of a sibling model, [2606.19558](https://arxiv.org/abs/2606.19558) found KL and task scores correlated overall (ρ = −0.72) but unrelated close to the original (ρ = 0.00).
 
-*Method note.* `STRATA_LOGITS_DUMP` writes, for each verify window of speculative decoding, a 24-byte header and one float32 row per position. With drafting on, rows after a rejected draft token are conditioned on that token and must be dropped; kept by mistake, they sit about 10 nats from the matching row of the other build.
+*Method note.* `STRATA_LOGITS_DUMP` writes, for each verify window of speculative decoding, a 24-byte header and one float32 row per position. With drafting on, rows after a rejected draft token are conditioned on that token and must be dropped; if they are kept, they sit about 10 nats from the matching row of the other build, enough to swamp the real difference.
 
 ## 6. Long context: more agreement at 120K, and why
 
@@ -158,7 +160,26 @@ Chinese open-ended questions (AlignBench, 200 items, 8 categories) were the only
 - **Claude Code does not send a thinking budget.** In our captures, every main-loop request from Claude Code 2.1.332 carried adaptive thinking with an effort level and no token budget, and neither `MAX_THINKING_TOKENS=4096` nor `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` changed that (Claude Code's documentation limits the fixed-budget fallback to two of Anthropic's own models). The changelog through 2.1.353 lists no change here. So the server gets no budget from the client, and Qwen4's thinking has a long tail: in one 26-step coding session the median step thought 791 tokens, and two steps thought 24,912 and 19,029. In Strata, set `reasoning_budget_tokens` in the run configuration; it applies when a request carries no budget.
 - **Effort levels.** Qwen4 has four (off, low, high, xhigh); Strata maps medium to high.
 
-## 9. Limits
+## 9. Lessons for comparing quantized models
+
+- **Compare against the choice your readers actually make.** On a 16 GB card that is Ultra at about 6.2 bits per weight, not BF16 on a card that holds the whole model.
+- **Measure the noise first.** Rerun one configuration and count the items whose outcome changes. Here a default-mode restart flips about 10% of items, as many as swapping the experts; report a rerun like that next to any difference.
+- **Pair the items and pool benchmarks.** A single benchmark of a few hundred items gives intervals of ±2–4 points; pooling 2,869 paired items brings that to about ±1.2.
+- **Compare in deterministic mode, and check default mode too.** Deterministic mode makes a rerun repeat, so the difference left is the builds'; a default-mode subset showed that the conclusion does not depend on it.
+- **Look per token where the reference is sure.** At all 1,749 positions where Ultra gives its top token 0.9 or more, the hybrid picked the same token. The differences sit where Ultra itself is unsure, which fits task scores that barely moved.
+- **At long context, separate copying from new text.** Agreement rose at 120K because both builds copy passages that the context holds; at equal confidence it did not change.
+- **Check what a difference is made of.** LongBench v2's +5 came from truncated answers; on the items neither build hit the limit on, it was −0.9.
+- **Treat one significant round as a hypothesis.** AlignBench's −14 did not replicate. Fixing the analysis before new data, as for rounds 4–6, keeps a subgroup found after the fact from looking stronger than it is.
+- **With speculative decoding, drop the per-token rows after a rejected draft token** before comparing distributions (section 5).
+
+## 10. What this means for Strata, and for quantization reports
+
+- **For Strata:** the quality data supports offering the hybrid on RTX 50 cards that cannot hold Ultra ([#10381](https://github.com/Niko1221/Strata/issues/10381)). It scored like Ultra here, while Compact-v3, Strata's choice for these cards, scored 3.2 points below Ultra on 500 C-Eval and MMLU-Pro items (the companion post, section 3).
+- **For Strata:** with its own Qwen4 config, deterministic mode keeps the `auto` prompt CPU share, so Ultra's answers do not repeat across restarts and every rerun adds noise to a comparison ([#5626](https://github.com/Niko1221/Strata/issues/5626)). With the share at 0, both builds repeat 40 of 40.
+- **For quantization reports and model cards:** compare against the tiers users actually choose between, pair and pool the items, and report a rerun next to every difference. One run on 198 GPQA items cannot separate a point.
+- **For Qwen4 in Chinese:** open-ended Chinese answers are where a lean of a few points cannot be ruled out yet; settling it needs a larger question set than AlignBench's 200 items.
+
+## 11. Limits
 
 - One machine and one card. The task-level scores come from engine 0.1.79 (December 15); only AlignBench was re-run on engine 0.1.83. The per-token measurements are from engine 0.1.83.
 - The reference is Ultra, not BF16. KL to Ultra is a distance from Ultra, not a loss.
@@ -167,7 +188,7 @@ Chinese open-ended questions (AlignBench, 200 items, 8 categories) were the only
 - Open-ended scores depend on one judge model; swapping positions removes position bias, not the judge's taste.
 - LongBench v2 is English only, and our 128-token limit truncated many answers; RULER is near the ceiling.
 
-## 10. Data
+## 12. Data
 
 Everything is in this repository's [`quality/`](quality/) folder, and [its README](quality/README.md) describes the files (scripts under Apache-2.0; data, figures and this text under CC BY 4.0):
 

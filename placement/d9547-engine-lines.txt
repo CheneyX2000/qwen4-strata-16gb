@@ -1,4 +1,4 @@
-# Engine log lines of the request sequence of section 5 (windows d9547, d9547h, d9547s and d9547t, December 20,
+# Engine log lines of the request sequence of section 4 (windows d9547, d9547h, d9547s and d9547t, December 20,
 # engine 0.1.84), one block per start, named by its setting and start as in d9547-replays.jsonl: the start line, the
 # deterministic-mode line, the verify window, and one 'decode expert cache hit rate' line per request where the
 # engine prints one (the hybrid and Ultra's default config). '<n>:' is the line number in the start's engine log.

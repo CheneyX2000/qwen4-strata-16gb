@@ -15,37 +15,51 @@ image:
 
 *The scripts, raw data and logs behind every number are in the [GitHub repository]({{site.github.repository_url}}): see [REPRODUCE.md]({{site.github.repository_url}}/blob/main/REPRODUCE.md).*
 
-Qwen4-35B-A3B does not fit in 16 GB of VRAM, so [Strata](https://github.com/Niko1221/Strata) keeps the hottest routed experts on the card and handles the rest from RAM. We replaced the routed experts of Strata's [Ultra](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) tier with [RadixArk's NVFP4 experts](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4), kept everything else byte-identical, and measured what changes: speed, the reasons for it, quality, and what it takes to get the same answer twice. The hybrid itself is not new; section 2 lists the earlier work. What we add is a controlled comparison against Ultra on a card that cannot hold the model, and three conditions for deterministic mode that we did not find reported.
+Qwen4-35B-A3B has 35 billion parameters but uses only about 3 billion for each token, so a single consumer GPU can run it fast, if the GPU can hold it. A 16 GB card can't: in [Strata](https://github.com/Niko1221/Strata)'s largest tier, [Ultra](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata), the model's experts alone take 23 GiB. So Strata keeps the most-used experts on the card and handles the rest from system RAM, and on such a card one question decides most of the speed: how often is the expert a token needs already on the GPU?
+
+We tested this directly: we replaced only Ultra's routed experts with [RadixArk's NVFP4 experts](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4), 4.5 bits per weight instead of Ultra's 6.21 on average, kept everything else byte-identical, and measured on an RTX 5060 Ti 16 GB what changes: speed and where it comes from, quality, and what it takes to get the same answer twice. The hybrid itself is not new; section 2 lists the earlier work. What this post adds is a controlled comparison on a card that cannot hold the model, an account of where the speed comes from, and three conditions for repeatable answers that we did not find reported. Most of the lessons carry over to other mixture-of-experts models on small cards (section 10).
 
 ## TL;DR
 
-- **Speed.** Swapping only the routed experts (4.5 bits per weight against Ultra's 6.21) makes decode 1.42–1.74 times and prefill about 1.6 times as fast on engine 0.1.83. Against Compact-v3, the tier Strata picks for 12–16 GB cards, the hybrid decodes 1.24 times as fast and stays much closer to Ultra (KL 0.056 against 0.192 nats).
-- **Quality.** On 2,869 paired items, the hybrid scores +0.9 points against Ultra [−0.2, +2.1]: no measurable difference. The same method finds Compact-v3 3.2 points below Ultra.
-- **Why it is faster.** The same 7 GiB cache holds 1.74 times as many experts. A factor of 1.38 comes from the bit width, and 1.26 from Ultra giving its 8-bit precision to its hottest experts, so its cache holds its largest experts. Without drafting, the GPU waits on the CPU about 4% of the time instead of about 19%.
-- **Determinism.** On Strata's own .strata tiers (Ultra; Compact behaves the same), byte-identical answers across restarts need three settings:
+- **Residency decides the speed.** On a card that cannot hold the model, speed follows how many experts fit on it. Swapping only the routed experts (4.5 bits per weight against Ultra's 6.21) let the same 7 GiB cache hold 1.74 times as many experts, and made decode 1.42–1.74 times and prefill about 1.6 times as fast on engine 0.1.83. Without drafting, the GPU waits on the CPU about 4% of the time instead of about 19%.
+- **A tier's average bit width understates what its cache holds.** Ultra keeps its most-used experts at 8 bits, and those are the ones the cache holds, so a cached Ultra expert is 1.26 times the size of an average one. Of the factor 1.74, 1.38 comes from the bit width and 1.26 from where Ultra spends its bits.
+- **The speed costs no measurable quality.** On 2,869 paired items, the hybrid scores +0.9 points against Ultra [−0.2, +2.1] ([quality post](quality.html)). The same method finds Compact-v3, the tier Strata picks for 12–16 GB cards, 3.2 points below Ultra; the hybrid decodes 1.24 times as fast as Compact-v3 and stays much closer to Ultra (KL 0.056 against 0.192 nats).
+- **Repeatable answers have hidden preconditions.** At temperature 0 an answer can still change, because where an expert is computed can move the last digits of the arithmetic. On Strata's own .strata tiers (Ultra; Compact behaves the same), byte-identical answers across restarts need three settings besides `--deterministic`:
   - `STRATA_PREFILL_CPU_SHARE=0`: setup writes `auto`, and `--deterministic` keeps it.
   - `STRATA_PREFILL_GROUP_GATHER=0`: the prompt kernel depends on which experts are resident.
   - `--pcie-frac 0`: since 0.1.83, `--deterministic` forces a PCIe share of 1, which costs Ultra 37% of its decode here and changes no answer.
 
-  The hybrid needs only the first. We reported all three upstream (#5626, #9547, #10276).
-- **MTP.** Drafting Auto keeps MTP off for Ultra on cards that cannot hold it. On this card, with the Control's start and MTP flags (but without its draft-vocabulary subset), MTP made Ultra decode 13–35% faster at every point measured, in three of three rounds, before and after long prompts, and under the repeatable recipe the answers did not change. Tuned, it gave +39% (engine 0.1.83). The rule rests on a measurement from before 0.2.32 and on a usage profile the main engine does not keep; we reported this in #10340 (section 7).
+  The hybrid needs only the first, and within one server process a verify window of at most 2 tokens ([placement post](placement.html)).
+- **MTP pays off even when the model spills.** Strata's Drafting Auto keeps Qwen4's multi-token-prediction (MTP) head off for Ultra on cards that cannot hold it. On this card, with the Control's MTP flags, MTP made Ultra decode 13–35% faster at every point measured, in three of three rounds, before and after long prompts, and under the repeatable recipe the answers did not change. Tuned, it gave +39% (engine 0.1.83). The rule rests on a measurement from an older engine (section 7).
 
-## 1. Setup and method
+## 1. How the model runs on a 16 GB card, and how we measured
+
+**Experts, and a cache for some of them.** Qwen4-35B-A3B is a mixture-of-experts (MoE) model. Each of its 40 layers holds 256 small feed-forward networks, the experts, and a router sends each token to 8 of them; that is why only about 3 billion of its 35 billion parameters work on each token. Strata keeps the rest of the model on the card (5.24 GB for Ultra), keeps the routed experts in system RAM, and gives most of the card's remaining memory to an expert cache: here about 7 GiB, which holds 2,483 of Ultra's 10,240 experts. When a token's expert is in the cache (a hit), the GPU computes it. When it is not (a miss), the CPU computes it from RAM, or the engine first copies it to the GPU over PCIe; `--pcie-frac` sets the share of misses copied. The cache adapts to recent requests.
+
+**Why bits per weight matter so much here.** Strata's tiers store the experts at different precisions. Ultra averages 6.21 bits per weight; Balanced and Compact use fewer, and are quantization-aware trained (QAT) to keep their quality. NVFP4, NVIDIA's 4-bit floating-point format, stores 4-bit weights with one 8-bit scale per 16 weights, 4.5 bits per weight in all, and RTX 50 cards support it in hardware. Fewer bits make each expert smaller, so more experts fit in the cache, more tokens find theirs on the card, and the GPU waits less for the CPU.
+
+**Reading the prompt, writing the answer.** Reading the prompt (prefill) handles thousands of tokens per step, so each expert's weights serve many tokens at once. Writing the answer (decode) makes one token per step, so the GPU mostly waits for weights to arrive. We report both in tokens per second.
+
+**Drafting.** Strata can make decode cheaper with speculative decoding: a drafter guesses the next few tokens, and the model checks them all in one step, keeping each guess only if it is the token the model would have picked. Qwen4 ships a multi-token-prediction (MTP) head for drafting; Strata can also copy continuations from earlier text (suffix and lookup drafts). The tokens checked in one step are the verify window.
+
+**Deterministic mode.** `--deterministic` is Strata's switch for byte-identical answers to the same requests, sent one at a time at temperature 0. Sections 5 and 6 show what it needs on this setup.
+
+### How we measured
 
 - **Machine.** RTX 5060 Ti 16 GB (Blackwell, sm_120, 448 GB/s, PCIe Gen5 x8), Core i7-14700KF (8P + 12E), 64 GB DDR5-5200, Ubuntu 26.04 with a desktop session.
 - **Software.** Strata 0.2.31 with engine 0.1.79 (December 14–15), then 0.2.33 with engine 0.1.83 (December 16–17) and engine 0.1.84, the engine of 0.2.34 (December 18). The engine is the `strata` program of the q4-lite component, built for CUDA 13. Each section names the engine it ran on.
 - **Builds.** Ultra (experts 23.27 GiB, 6.21 bits per weight on average); the hybrid (experts 16.9 GiB, section 2); Compact-v3 and Balanced-v3 (the QAT files of December 10 that Control 0.1.83 pins).
 - **Launch.** One launcher config for every build: the Ultra 256K preset with tuned MTP (`--spec 4 --spec-min-p 0.7`, the 4-bit draft head, a draft vocabulary subset). The hybrid changes only `--pack`, `--native` and `--native-dense-gguf` (its own pack and GGUF). Default (non-deterministic) mode unless a section says otherwise.
-- **Speed.** Our benchmark script (section 10): decode in five kinds (prose, new code, code edit, JSON, thinking); after an unlogged warm-up pass, three runs of each kind before the prefill and agent tests and three after, median of the six (on engine 0.1.79, only the three before). Prefill once each on fresh prompts of about 10K, 41K and 121K tokens. Agents: 1, 2, 4 and 6 at once, total wall time. Section 3's agent table gives every run new conversations (two runs per build); the comparisons within one build in sections 4, 7 and 8 use the script's own agent suite, which replays the same conversations (section 8 says why that matters). Every configuration starts the engine fresh.
+- **Speed.** Our benchmark script (section 12): decode in five kinds (prose, new code, code edit, JSON, thinking); after an unlogged warm-up pass, three runs of each kind before the prefill and agent tests and three after, median of the six (on engine 0.1.79, only the three before). Prefill once each on fresh prompts of about 10K, 41K and 121K tokens. Agents: 1, 2, 4 and 6 at once, total wall time. Section 3's agent table gives every run new conversations (two runs per build); the comparisons within one build in sections 4, 7 and 8 use the script's own agent suite, which replays the same conversations (section 8 says why that matters). Every configuration starts the engine fresh.
 - **Quality.** Nine objective benchmarks with 2,869 items and paired bootstrap 95% intervals; AlignBench and MT-Bench judged blind by GPT-6.2 in both orders. Per-token comparisons use the full logits from `STRATA_LOGITS_DUMP` on a forced continuation (3 texts × 2,000 positions).
 - **Determinism.** Temperature 0, thinking off, one request at a time, answers compared byte for byte. CLI runs compare per-window hashes (`--window-hashes`) of a forced continuation.
 - **Power.** nvidia-smi and the CPU package's RAPL counter, once a second.
 
 ## 2. The hybrid pack, and who did it first
 
-All of this prior work came before ours:
+The idea is simple: keep all of Ultra except its routed experts, and take those from a checkpoint that is already 4-bit. It is not new, and all of this work came before ours:
 
-- [PR #7840](https://github.com/Niko1221/Strata/pull/7840) (December 4) overlaid RadixArk's NVFP4 experts on an Unsloth trunk for 16 GB cards with 64 GB of RAM, and ran one expert-only A/B against Q4_K_M on an RTX 5080: decode 68.6 → 124.1 tok/s, prompts about twice as fast. It was closed in the 0.1.76 cleanup with an invitation to reopen. It came first; we found it only after building ours.
+- [PR #7840](https://github.com/Niko1221/Strata/pull/7840) (December 4) overlaid RadixArk's NVFP4 experts on an Unsloth trunk for 16 GB cards with 64 GB of RAM, and ran one expert-only A/B against Q4_K_M on an RTX 5080: decode 68.6 → 124.1 tok/s, prompts about twice as fast. It was closed in the 0.1.76 cleanup with an invitation to reopen. It came first.
 - [#8939](https://github.com/Niko1221/Strata/issues/8939) measured RadixArk's NVFP4 against Q8_0 with the whole model in VRAM on an RTX 5090 (top-1 91.05%, KL 0.0858).
 - [kennuardo's pack](https://huggingface.co/kennuardo/Qwen4-35B-A3B-Uncensored-NVFP4-Strata-GGUF) (uncensored NVFP4 experts with Q8_0 dense weights) reports 137/133 tok/s with MTP on a 5060 Ti.
 - Basalt, a Blackwell fork of Strata, ships packs of NVFP4 experts with int8 dense weights; [133–190 tok/s are reported on a 5060 Ti](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/discussions/9).
@@ -58,9 +72,9 @@ Our build:
 4. Checks: no bad block-scale bytes in any layer, and the repack is bit-exact against ModelOpt's own dequantization on 480 sampled experts.
 5. The launcher config stays the same except for `--pack`, `--native` and `--native-dense-gguf`.
 
-We share the recipe and the script, not the weights (section 10).
+We share the recipe and the script, not the weights (section 12).
 
-**What our first build left out.** RadixArk's checkpoint also carries static `input_scale` values for W4A4 prompt processing: one per projection and layer, 120 tensors. We left them out at first, to keep activations at 8 bits, and the engine says so at every start:
+**W4A4 prompts need the input scales.** RadixArk's checkpoint also carries static `input_scale` values for prompts with 4-bit activations (W4A4): one per projection and layer, 120 tensors. Our pack leaves them out, which keeps activations at 8 bits (W4A8), and the engine says so at every start:
 
 ```
 strata: STRATA_PREFILL_NVFP4=w4a4 requested, but model lacks <stem>.input_scale; degrading to lossless W4A8 prefill.
@@ -74,7 +88,7 @@ So on RTX 50 cards W4A4 is already the engine's default (`nv_defaults.cpp`), alt
 
 ## 3. Speed
 
-Engine 0.1.83, default mode, December 16; decode is the median of six runs per kind:
+The hybrid was faster at everything we measured: decode, prompts, concurrent agents, and energy per token. Engine 0.1.83, default mode, December 16; decode is the median of six runs per kind:
 
 | | Ultra | Hybrid | Hybrid ÷ Ultra |
 |---|---|---|---|
@@ -120,6 +134,8 @@ The hybrid is the fastest at every count. At 4–6 agents the wait for the first
 
 ## 4. Why the hybrid is faster
 
+Residency is the lever: the same memory holds 1.74 times as many experts, so the GPU waits less for the CPU. Two things set that factor, the bit width and where Ultra spends its bits; the prompt path adds kernels of its own.
+
 **Smaller experts.** An Ultra expert takes 2.44 MB on average (23.27 GiB over 10,240 experts, 6.21 bits per weight); an NVFP4 expert takes 1.77 MB (4.5 bits). The ratio is 0.725.
 
 **Ultra's cache holds its largest experts.** The engine fills the cache in the order of its expert profile (`profile.bin`, a ranking of all 10,240 experts written at install), each slot at its expert's real size, until the budget is spent. Ultra stores its hottest experts at 8 bits: the profile's top 1,000 are all 8-bit, and of the 2,483 experts cached on 0.1.83, 2,026 are 8-bit and 457 are 6-bit, while only 23% of all experts are 8-bit. So a cached Ultra expert averages 3.08 MB, 1.26 times the mean of all its experts. On 0.1.83, the hybrid's cache held 4,306 experts in 7.10 GiB and Ultra's 2,483 in 7.13 GiB: 1.73 times as many, or 1.74 per GiB, which is what the sizes predict: 1.38 from the bit width times 1.26 from where Ultra spends its bits. (On 0.1.79: 4,158 against 2,385, also 1.74.)
@@ -128,14 +144,14 @@ The hybrid is the fastest at every count. At 4–6 agents the wait for the first
 
 *Figure 2. Engine 0.1.83. Left: the mean size of one expert. Ultra's cached experts average 3.08 MB, 1.26 times the 2.44 MB of all its experts, which is 1.38 times an NVFP4 expert's 1.77 MB. Right: the experts each cache holds, 2,483 for Ultra in 7.13 GiB and 4,306 for the hybrid in 7.10 GiB. The product of the two ratios, 1.74, predicts the 1.73 measured. MB = 10⁶ bytes.*
 
-**Not allocator waste.** The start log has two lines that are easy to misread:
+**Reading the start log.** Two lines in it are easy to misread:
 
 ```
 strata generate: expert cache auto: 8.29 GiB free, 700 MiB reserved (+228 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 3137 slots
 strata generate: expert cache 2483 slots, 7.13 GiB of VRAM; ...
 ```
 
-The first line counts slots at the model's average expert size; the second is what fits at the real sizes of the experts that are cached. The 21% between them is not padding. The real loss is smaller and comes at run time: slot sizes are fixed at load, so swapping experts in and out leaves gaps. A simulation of the engine's swap rule on three routing traces leaves 12–21% of the cache in gaps. A perfect byte allocator would be worth about 1–2.5% of decode at the measured slope (about 0.5% per 100 slots near the automatic size). `--expert-cache-per-layer` is slightly worse (2,370 → 2,240 slots, decode ×0.988).
+The first line counts slots at the model's average expert size; the second is what fits at the real sizes of the experts that are cached. The 21% between them is not padding: the cached experts are larger than the average. The real loss is smaller and comes at run time: slot sizes are fixed at load, so swapping experts in and out leaves gaps. A simulation of the engine's swap rule on three routing traces leaves 12–21% of the cache in gaps. A perfect byte allocator would be worth about 1–2.5% of decode at the measured slope (about 0.5% per 100 slots near the automatic size). `--expert-cache-per-layer` is slightly worse (2,370 → 2,240 slots, decode ×0.988).
 
 **Less waiting on the CPU.** Without drafting (engine 0.1.79), Ultra's GPU was busy for 81% of each 14.3 ms token, and most of the rest, about 19%, was spent waiting for experts computed on the CPU. The hybrid's GPU was busy 96% of the time, at 10.9 ms per token. With MTP, the draft window touches more experts and the hybrid's GPU falls back to 81% busy, so the gain depends on the load: +44–70% per decode kind with MTP window 3, +31–54% without drafting (0.1.79).
 
@@ -151,13 +167,15 @@ The hybrid's (W4A8, see section 2):
 strata: prompt kernels: chunks of 3072 tokens or more run 40 of 40 layers on the fused kernels; shorter chunks run 40 on the staged fused entry.
 ```
 
-**0.1.83's page-locked tier.** Engine 0.1.83 gave Ultra a page-locked tier: about 19 GiB of RAM that holds the experts without a slot and some of the coldest cached ones, and that the prompt path reads by DMA. In a same-slot A/B (`STRATA_Q4S_PCIE_TIER=0` turns it off), the tier made Ultra's prefill 22–30% faster (with it off, prefill was within 3% of 0.1.79) and runs of the replayed agent suite (section 8) 5–14% shorter. The decode geometric mean did not change (116.9 against 117.2 tok/s), but single kinds moved by up to 11% either way, and the share of experts found in VRAM fell from 82% to 68% in default mode; we did not find out why. This is why the hybrid's prefill lead shrank from about 2 times on 0.1.79 to about 1.6 times.
+**0.1.83's page-locked tier.** Page-locked RAM cannot be swapped out, so the GPU can read it directly by DMA. Engine 0.1.83 gave Ultra a page-locked tier: about 19 GiB of RAM that holds the experts without a slot and some of the coldest cached ones, and that the prompt path reads by DMA. In a same-slot A/B (`STRATA_Q4S_PCIE_TIER=0` turns it off), the tier made Ultra's prefill 22–30% faster (with it off, prefill was within 3% of 0.1.79) and runs of the replayed agent suite (section 8) 5–14% shorter. The decode geometric mean did not change (116.9 against 117.2 tok/s), but single kinds moved by up to 11% either way, and the share of experts found in VRAM fell from 82% to 68% in default mode; we did not find out why. This is why the hybrid's prefill lead shrank from about 2 times on 0.1.79 to about 1.6 times.
 
 ## 5. Deterministic mode, part 1: two hidden conditions
 
+At temperature 0 the model always takes its top-scoring token, so the same request should get the same answer, but only if the arithmetic is the same too. Floating-point results depend on the order and the format of each operation, so a CPU and a GPU, or two GPU kernels, can differ in the last digits; where two tokens score almost the same, that can flip the choice, and the rest of the answer then takes another path. On an offloaded MoE, which device and which kernel compute an expert depend on what is cached, so deterministic mode has to hold those choices fixed.
+
 Under identical conditions both builds repeat byte for byte across restarts. Two things change the conditions without telling you.
 
-**Setup's prompt CPU share.** `--deterministic` sets `STRATA_PREFILL_CPU_SHARE=0` only if the variable is unset. Strata's setup writes `auto` into the Qwen4 run config (`MAIN_ENV` in `terminal/strata_control/qwen4_family.py`, unchanged in 0.2.34 and on main), so deterministic mode keeps it. The start line does name the value it keeps ("STRATA_PREFILL_CPU_SHARE=auto is kept, so the prompt may not repeat exactly"), but it gives the same warning when the value is 0, which does repeat, and in both cases it ends with "the same answer on every run". So the line does not tell you which of the two breaks repeatability. With `auto` kept, two fresh starts gave 0 of 40 identical answers, on Ultra and on the hybrid, with automatic and with fixed slot counts. With 0, they gave 40 of 40.
+**Setup's prompt CPU share.** `STRATA_PREFILL_CPU_SHARE` lets the CPU compute a share of the prompt's rows. With `auto`, that share can differ from run to run, and the CPU's rows don't come out exactly like the GPU's. `--deterministic` sets the share to 0 only if the variable is unset. Strata's setup writes `auto` into the Qwen4 run config (`MAIN_ENV` in `terminal/strata_control/qwen4_family.py`, unchanged in 0.2.34 and on main), so deterministic mode keeps it. The start line does name the value it keeps ("STRATA_PREFILL_CPU_SHARE=auto is kept, so the prompt may not repeat exactly"), but it gives the same warning when the value is 0, which does repeat, and in both cases it ends with "the same answer on every run". So the line does not tell you which of the two breaks repeatability. With `auto` kept, two fresh starts gave 0 of 40 identical answers, on Ultra and on the hybrid, with automatic and with fixed slot counts. With 0, they gave 40 of 40.
 
 That `auto` does not repeat was known ([#4059](https://github.com/Niko1221/Strata/issues/4059), [#4673](https://github.com/Niko1221/Strata/issues/4673), [#5626](https://github.com/Niko1221/Strata/issues/5626)), and the "Reproducible output" recipe in DETAILS.md sets the share to 0. We had not seen it reported that Strata's own Qwen4 config defeats `--deterministic`. We reported it in #5626 on December 17, and MarrasFederico confirmed it at the environment level the same day. Until that changes: `strata launch --deterministic --set STRATA_PREFILL_CPU_SHARE=0`, or set the share in the run config's env.
 
@@ -181,7 +199,7 @@ In the server, the first request depends on the layout at startup, and every lat
 
 With the switch, 35 requests (the 20 questions, six prompts of 5,330–10,630 tokens and three three-turn chats that reuse the cache) gave byte-identical answers across six fresh starts on engine 0.1.83 and four on 0.1.84, with automatic or pinned slots, in either order. The cost: no measurable change on a 999-token prompt or on the server's short C-Eval prompts, 4–6% more prompt time on a 6,000-token prompt, and none on decode. Drafting changes the layout too, most likely through what earlier requests leave in the cache: in deterministic mode with share 0 and `--pcie-frac 0` but without the switch, a start with MTP and one without gave the same answer to the first question only, and two later answers differed from the first character. With the switch they gave the same 20 (December 19, engine 0.1.84).
 
-**Compact too.** We first predicted that Compact would be immune, because we thought most of its experts used a code that always runs on the scalar tile. They don't: Compact has no code-2 matrices, and its 2-bit matrices (code 7, E8P) take the tensor-core tile from 32 rows. Measured on December 18 (CLI, engine 0.1.83; 0.1.84 gave the same bits where checked):
+**Compact too.** Compact's 2-bit matrices (code 7, E8P) take the tensor-core tile from 32 rows, as Ultra's do, and Compact has no matrices in code 2, which always runs on the scalar tile. Measured on December 18 (CLI, engine 0.1.83; 0.1.84 gave the same bits where checked):
 
 | Prompt | Near the default slot count (8,866; automatic 8,869) | Small cache (3,100 slots) |
 |---|---|---|
@@ -195,13 +213,13 @@ At the default slot count, 91% of the experts the short prompt uses are resident
 - In default mode, a share of 0 alone makes the CLI bit-identical, but in the server 13 of 20 answers still differed between two starts. Keep `--deterministic`.
 - Replaying recorded agent turns in the same process diverged: 10 of 15 turns were identical with MTP and suffix drafts, 14 of 15 with MTP only, and 19 of 19 with no drafting; after a restart, 15 of 15 in every case. Fewer turns matched with drafting (10 against 19 of 19; Fisher p ≈ 0.01). The [placement post](placement.html) shows why (section 4): a verify step that checks more than 2 tokens can need more than deterministic mode's 16 PCIe slots per layer, and the missed experts that find no slot run on the CPU, where the hybrid's NVFP4 experts round differently. Replay in a fresh process, or keep the window at 2 tokens.
 
-**How we got there, wrong turns included.** We first blamed the launcher's adaptation cadence, because two starts with the old cadence repeated; they had simply landed on the same slot count. Next we suspected that the CPU and the GPU round differently, but a missed expert gave the same bits on both. The slot bisection then pointed at the prompt. We first suspected llama.cpp's MMQ kernels, which this engine build does not include, and the source then gave the 32-row switch. The two switches and the offline replay confirmed it, and the server runs confirmed the fix.
-
 ## 6. Deterministic mode, part 2: the forced PCIe share
+
+Deterministic mode sends missed experts to the GPU over PCIe instead of computing them on the CPU, because the two might round differently. For Ultra's experts the copy is not needed, and on this card it costs 37% of the deterministic decode speed.
 
 On engine 0.1.79, Ultra's Q4S experts had no page-locked copy, so a missed expert could only run on the CPU, and `--pcie-frac` did nothing: a sweep from 0 to 1 was flat at 79 tok/s. Engine 0.1.83 added the page-locked tier, and with it a PCIe path for missed Q4S experts, at a starting share of 1.0 unless `--pcie-frac` is given (commit 4d093c919). The same day, upstream measured that a forced 1 is slower on 16 GB PCs and made the default share automatic (f8ae451f2, 843c1dbe6). Deterministic mode still forces 1, in 0.2.34 too.
 
-On this card that costs a third of Ultra's deterministic decode. The same 20 questions, 2,276 slots, share 0, a fresh start per run:
+The same 20 questions, 2,276 slots, share 0, a fresh start per run:
 
 | Engine and switches | Decode tok/s (median) | Routed experts: VRAM / PCIe / CPU |
 |---|---|---|
@@ -213,7 +231,7 @@ On this card that costs a third of Ultra's deterministic decode. The same 20 que
 - Every 0.1.83 and 0.1.84 run in this table gave the same 20 answers, byte for byte. (0.1.79's answers differ; 0.1.83 with the tier turned off reproduces them byte for byte.) Without the link, every answer was faster, by a median of 1.5 times.
 - A second set of starts on 0.1.84, with `GROUP_GATHER=0` (automatic or pinned slots, reverse order, long prompts, three-turn chats), gave the same 35 answers with and without `--pcie-frac 0`, about 1.4 times as fast per answer. Prompt speed did not change.
 - Deterministic mode forces 1 because the CPU and the card may not give the same last digits (DETERMINISTIC.md, measured on an IQ3_S pack). On this pack they do: Q4S decode does the same bit-exact arithmetic on both. Moving the misses between the link and the CPU changed no answer, and the warning that an explicit `--pcie-frac 0` prints ("the answers may not repeat exactly") did not come true.
-- This corrects one of our own numbers. Pinning the slot count had cost about 6% of decode in deterministic mode. Most of that was the forced share: with `--pcie-frac 0` it was about 2%, the size of run-to-run noise.
+- With `--pcie-frac 0`, pinning the slot count costs about 2% of decode in deterministic mode, the size of run-to-run noise.
 
 **`STRATA_REPEATABLE` in 0.2.34.** 0.2.34 added an opt-in `STRATA_REPEATABLE=1`. It runs the misses on the CPU (`--pcie-frac 0` unless you give one) and, where they are unset, sets a prompt CPU share of 0, a fixed draft-window table and no adaptive overlap. With the share at 0 it equals `--deterministic --pcie-frac 0` here: three starts, the same 20 answers as `--deterministic`, at full speed. But it follows the same rule for the share, so with setup's `auto` in the config it keeps `auto`. Two such starts gave 0 of 20 identical answers (first difference at character 0 to 231, of about 450), and the start line was byte-identical to the one with 0. We reported this in #5626 on December 19. Sixteen minutes later MarrasFederico opened a draft PR, [#10277](https://github.com/Niko1221/Strata/pull/10277), that makes the start line say `auto` was kept. The forced share itself is [#10276](https://github.com/Niko1221/Strata/issues/10276).
 
@@ -233,7 +251,9 @@ On this card that costs a third of Ultra's deterministic decode. The same 20 que
 
 ## 7. MTP for Ultra on a 16 GB card
 
-Drafting Auto starts Ultra without the draft layer on CUDA cards that cannot hold it. On this card that is the slower start. The Control's start (engine 0.1.84, December 19): the launcher's Ultra run config with every user setting removed (128K context, int8 K/V, setup's share `auto`), plain `--spec 2` against the Control's MTP flags (`--spec 3 --spec-long-ctx 3072`). Three rounds with a fresh start per arm, the first arm alternating. Each start got the same 13 greedy requests, one at a time: the prose request once cold, then five decode kinds (prose, new code, a code edit, JSON, a thinking question), summaries of a 3,732-token and an 18,324-token document, and the five kinds again. Medians of the three starts:
+On a card that cannot hold the model, drafting has a price: the MTP head takes VRAM that the expert cache would otherwise use, and a draft window touches more experts per step. Strata's Drafting Auto starts Ultra without the draft layer on CUDA cards that cannot hold it (its reason is below). On this card that is the slower start.
+
+The Control's start (engine 0.1.84, December 19): the launcher's Ultra run config with every user setting removed (128K context, int8 K/V, setup's share `auto`), plain `--spec 2` against the Control's MTP flags (`--spec 3 --spec-long-ctx 3072`). Three rounds with a fresh start per arm, the first arm alternating. Each start got the same 13 greedy requests, one at a time: the prose request once cold, then five decode kinds (prose, new code, a code edit, JSON, a thinking question), summaries of a 3,732-token and an 18,324-token document, and the five kinds again. Medians of the three starts:
 
 | | Plain | MTP | MTP / plain, per round |
 |---|---|---|---|
@@ -245,9 +265,9 @@ Drafting Auto starts Ultra without the draft layer on CUDA cards that cannot hol
 | Prompt read, 3,732 / 18,324 tokens | 2,089 / 2,512 | 2,066 / 2,495 | 0.98–1.00 |
 | Expert slots | 2,770 | 2,597 | |
 
-- **One difference from a start from the Control.** Our MTP folder lacked the draft-vocabulary subset (`draft_vocab.bin`) that the Control copies into its MTP folder when it starts a model, so this arm drafted over the full vocabulary: the engine reserved 7 MiB for the draft head, against 228 MiB with the subset and the 4-bit head in our tuned start. In our tuning the subset made decode 3–7% faster (engine 0.1.79), so a start from the Control would likely decode a little faster than this arm and hold fewer slots. We did not rerun it.
 - MTP was faster at every decode point in all three rounds; prompt reads were 0–2% slower. The long prompts slowed the five short kinds by 7–8% in both arms, so the ratio stayed about where it was. The draft layer takes 403 MiB of VRAM, which costs 173 slots.
 - Under the repeatable recipe (section 6; 2,276 slots, 20 C-Eval questions), plain and MTP gave the same 20 answers, byte for byte, at 72.0 against 105.7 tok/s; our tuned settings gave the same 20 in runs the day before.
+- The Control also copies a draft-vocabulary subset (`draft_vocab.bin`) into its MTP folder when it starts a model; our MTP folder had none, so this arm drafted over the full vocabulary (the engine reserved 7 MiB for the draft head, against 228 MiB with the subset and the 4-bit head in our tuned start). In our tuning the subset made decode 3–7% faster (engine 0.1.79), so a start from the Control would likely decode a little faster than this arm and hold fewer slots.
 
 With our own launcher config (section 1; engine 0.1.83, December 17; default mode, the decode suite, three-run medians after a warm-up, one fresh start per row):
 
@@ -264,20 +284,53 @@ With our own launcher config (section 1; engine 0.1.83, December 17; default mod
 
 ## 8. Smaller findings
 
-- **`--vision cpu` is ignored** ([#9816](https://github.com/Niko1221/Strata/issues/9816)). Moving the picture reader to the CPU through the install config frees 200–470 expert slots for Ultra on this card.
 - **Replaying the same agent conversations favours builds that repeat themselves.** Our benchmark script's agent suite sends the same conversations at every agent count, in one server process. Ultra and Compact-v3 gave the same greedy replies again (in 28 of 28 repeated turns), so they continued the conversations parked at the earlier counts and re-read almost nothing; the hybrid's replies mostly differed (3 of 28), so it re-read each conversation from the first reply that differed. In the same server processes as section 3's agent table, this suite took Ultra 57 s, the hybrid 47 s and Compact-v3 47 s at 6 agents, against 100, 66 and 84 s with new conversations. With `--deterministic` the hybrid repeated these turns too (12 of 12, with the CPU share at 0 and the suffix and lookup drafters off; the same settings without `--deterministic` gave 0 of 12), though in another request sequence the same settings still changed answers within one process. The agent comparisons in sections 4 and 7 and in the next item use this suite. The [placement post](placement.html) traces why the hybrid's replies differ: it repeats them only while none of its missed experts runs on the CPU, and drafting can send some there even in deterministic mode.
-- **`--prefill auto` is slower under agent load.** Fresh prompts were 23–38% faster, but six agents that share an 18K-token system prompt took 17–22% longer in the replayed agent suite (0.1.79): larger chunks moved the checkpoints past the shared prefix. The root cause is [#7919](https://github.com/Niko1221/Strata/issues/7919): Qwen4's short effort system turn keeps the root checkpoint from being taken. [PR #9729](https://github.com/Niko1221/Strata/pull/9729) should fix it. Check micro-benchmark wins under agent load.
+- **A micro-benchmark win can lose under agent load: `--prefill auto`.** Fresh prompts were 23–38% faster, but six agents that share an 18K-token system prompt took 17–22% longer in the replayed agent suite (0.1.79): larger chunks moved the checkpoints past the shared prefix. The root cause is [#7919](https://github.com/Niko1221/Strata/issues/7919): Qwen4's short effort system turn keeps the root checkpoint from being taken. [PR #9729](https://github.com/Niko1221/Strata/pull/9729) should fix it.
 - **Shared system prompts are not reused across conversations** (#7919). System prompts of 3.5K and 9K tokens were "0 reused" every time on 0.1.83. Pinning one with `strata_prefix` brings the first token down to 0.12 s at 3.5K tokens, and to 0.26–0.30 s at 149K.
 - **Conversations parked in RAM do not survive a restart.** This is documented, and proposals exist ([#6936](https://github.com/Niko1221/Strata/issues/6936) with [PR #6937](https://github.com/Niko1221/Strata/pull/6937), [PR #9992](https://github.com/Niko1221/Strata/pull/9992)). After a restart, a 149K-token chat is read again in 42 s, a 223K-token one in 67 s.
+- **`--vision cpu` is ignored** ([#9816](https://github.com/Niko1221/Strata/issues/9816)). Moving the picture reader to the CPU through the install config frees 200–470 expert slots for Ultra on this card.
 - **`--aux-cpus auto`** was 5–17% slower on the 14700KF. The pool on the P-cores with hyper-threads (14 threads) was 1–3% faster and drew 11–13 W less.
 - **System knobs are noise.** The CPU governor, EPP, deep C-states, PCIe ASPM, transparent huge pages, a locked GPU clock and a power limit raised from 180 to 198 W all stayed within 1.5%.
 - **Claude Code sends no thinking budget.** Claude Code 2.1 sends adaptive thinking without `budget_tokens`, so on Strata the only limit per step is the answer room (32,768 − 8,192 = 24,576 tokens); in one coding task a planning step thought for about six minutes. Set `reasoning_budget_tokens` in the run config.
 
 ## 9. Quality, in one paragraph
 
-On 2,869 paired items from nine benchmarks (MMLU-Pro, C-Eval, MGSM in Chinese and English, LiveCodeBench and its agent set, BFCL, RULER, LongBench v2; engine 0.1.79), the hybrid scores +0.9 points against Ultra [−0.2, +2.1]: 163 items only the hybrid got right, 136 only Ultra. That rules out an overall difference of more than about 2 points. On AlignBench, six rounds (three on engine 0.1.79, three on 0.1.83) pool to −3.8 [−9.6, +2.1]: that rules out a net lean of more than about 10 points, but not one of a few points, and the first round's −14 did not replicate. Per token, the KL to Ultra is 0.056 nats at 1K context, and the differences sit where Ultra itself is unsure: where Ultra gives its top token a probability of 0.9 or more, the two agree 99.9–100% of the time. At 120K the two agree more often than at 1K (94.5% against 89.3%), mostly because of copied passages and more confident positions; at equal confidence, agreement does not fall with length. The details are in [a companion post](quality.html).
+On 2,869 paired items from nine benchmarks (MMLU-Pro, C-Eval, MGSM in Chinese and English, LiveCodeBench and its agent set, BFCL, RULER, LongBench v2; engine 0.1.79), the hybrid scores +0.9 points against Ultra [−0.2, +2.1]: 163 items only the hybrid got right, 136 only Ultra. That rules out an overall difference of more than about 2 points. On AlignBench, six rounds (three on engine 0.1.79, three on 0.1.83) pool to −3.8 [−9.6, +2.1]: that rules out a net lean of more than about 10 points, but not one of a few points, and the first round's −14 did not replicate. Per token, the KL divergence to Ultra (how far the hybrid's next-token probabilities are from Ultra's; 0 means identical) is 0.056 nats at 1K context, and the differences sit where Ultra itself is unsure: where Ultra gives its top token a probability of 0.9 or more, the two agree 99.9–100% of the time. At 120K the two agree more often than at 1K (94.5% against 89.3%), mostly because of copied passages and more confident positions; at equal confidence, agreement does not fall with length. The details are in [a companion post](quality.html).
 
-## 10. Reproduction material
+## 10. Lessons for running MoE models on small cards
+
+For Qwen4-35B-A3B on a 16 GB card, from these runs:
+
+- On this RTX 50 card, the hybrid (section 2) was the fastest of the four builds we measured, with no measurable quality cost against Ultra.
+- Turn MTP on, with a threshold: `--spec 4 --spec-min-p 0.7` gave Ultra +39% here (section 7).
+- Move the picture reader to the CPU through the install config, since `--vision cpu` alone is ignored; that frees 200–470 expert slots for Ultra (section 8).
+- Pin a shared system prompt with `strata_prefix`: Strata does not yet reuse it across conversations (section 8).
+- For repeatable answers, use section 6's settings, and compare runs only within one recipe.
+- With Claude Code, set `reasoning_budget_tokens` in the run config (section 8).
+
+For mixture-of-experts models on cards that cannot hold them:
+
+- **Count experts per GiB, not bits per weight.** What fits in the cache decides how often the GPU waits. A smaller format for the routed experts alone, with the rest of the model unchanged, was the best trade here.
+- **Look at what the cache holds, not at a tier's average.** A mixed-precision tier spends its extra bits on its most-used experts, which is what the cache holds.
+- **Measure how long the GPU waits for the CPU.** It was 19% of each token for Ultra and 4% for the hybrid without drafting: that wait is what more residency wins back.
+- **A determinism switch has preconditions.** Here a config default, the cache layout and drafting each undid it without a warning. Check the settings the engine actually runs with, not only the flags you pass, and test with your own traffic: the same requests twice in one process and again after a restart, compared byte for byte.
+- **Bisect one placement knob on a fixed input.** Changing only the slot count found the boundary at 2,285 slots, which led to one expert in layer 12 and the kernel switch at 32 rows; replaying the grouping offline then predicted every hash.
+- **Re-measure automatic rules when the engine changes.** Drafting Auto's rule for Ultra rests on a measurement from an older engine and on a usage profile the main engine does not keep; on this card, the other choice was faster at every point.
+- **Benchmark agents with new conversations, and check micro-benchmark wins under agent load.** Replays reward builds that repeat themselves, and `--prefill auto` won on fresh prompts but lost with a shared system prompt (section 8).
+- **Tune system knobs last.** The CPU governor, C-states and the GPU's power limit stayed within 1.5%; residency, drafting and the prompt path moved speed by tens of percent.
+
+## 11. What could change in Strata
+
+Each item has a thread with the measurements (status on December 20):
+
+- **Offer the NVFP4 hybrid on RTX 50 cards that cannot hold Ultra.** It decodes 1.24 times as fast as Compact-v3 here and stays much closer to Ultra. Proposed in [#10381](https://github.com/Niko1221/Strata/issues/10381) (open); [PR #7840](https://github.com/Niko1221/Strata/pull/7840) had the idea first.
+- **Let deterministic mode secure its own preconditions.** Set the prompt CPU share to 0 even when the config says `auto` ([#5626](https://github.com/Niko1221/Strata/issues/5626); draft [PR #10277](https://github.com/Niko1221/Strata/pull/10277) makes the start line say that `auto` was kept), use `STRATA_PREFILL_GROUP_GATHER=0` on the .strata tiers ([#9547](https://github.com/Niko1221/Strata/issues/9547)), and give a drafted verify window enough PCIe slots, or cap it at 2 tokens (the [placement post](placement.html), and the [#9547 thread](https://github.com/Niko1221/Strata/issues/9547#issuecomment-7882269194)).
+- **Don't force PCIe copies where the CPU computes the same bits.** Q4S decode is bit-exact on the CPU and the GPU, and the forced share costs Ultra 37% of its deterministic decode here ([#10276](https://github.com/Niko1221/Strata/issues/10276)).
+- **Re-measure Drafting Auto for Ultra on 16 GB CUDA cards** on the main engine ([#10340](https://github.com/Niko1221/Strata/issues/10340)).
+- **Document the NVFP4 prompt default.** On RTX 50 cards it is W4A4, and `w4a8`, not `0`, turns it off ([PR #10392](https://github.com/Niko1221/Strata/pull/10392), open).
+- **Known issues that cost speed here:** `--vision cpu` is ignored ([#9816](https://github.com/Niko1221/Strata/issues/9816)); shared system prompts are not reused across conversations ([#7919](https://github.com/Niko1221/Strata/issues/7919), with a fix in [PR #9729](https://github.com/Niko1221/Strata/pull/9729)); conversations parked in RAM are lost at a restart ([#6936](https://github.com/Niko1221/Strata/issues/6936), [PR #6937](https://github.com/Niko1221/Strata/pull/6937), [PR #9992](https://github.com/Niko1221/Strata/pull/9992)).
+
+## 12. Reproduction material
 
 Everything is in the [GitHub repository]({{site.github.repository_url}}), and [REPRODUCE.md]({{site.github.repository_url}}/blob/main/REPRODUCE.md) says how to use it (scripts under Apache-2.0; data, logs, figures and this text under CC BY 4.0). It holds:
 
@@ -291,7 +344,7 @@ Everything is in the [GitHub repository]({{site.github.repository_url}}), and [R
 
 It does not include weights, Strata's own tools, C-Eval's questions or answers, or the scripts that drove our runs.
 
-## 11. Limits
+## 13. Limits
 
 - One machine, one card. The speed comparisons use one fresh start per configuration, with decode medians of six runs per kind (three on engine 0.1.79 and in section 7's second table) and one run per prefill size and agent count (two per agent count in section 3's agent table); the first table in section 7 uses three starts per arm. The determinism results count identical answers over 20–40 questions per pair of starts, and over 35 requests in the extended set.
 - The task-level quality data comes from engine 0.1.79, except three AlignBench rounds on 0.1.83. Speed and determinism were re-run on 0.1.83 and 0.1.84.
@@ -300,14 +353,6 @@ It does not include weights, Strata's own tools, C-Eval's questions or answers, 
 - The agent comparisons within one build (sections 4, 7 and 8) use the replayed suite. That suite rewards builds that repeat their replies, and we did not check that both settings of a build repeated alike.
 - Determinism: one request at a time, answers up to about 600 tokens, Ultra and Compact (Balanced only from the source), no AMD.
 - MTP: one card and prompts up to 18K tokens; the rule's RTX 4060 Ti and 4090 cases were not rerun on the main engine; the arms with the Control's MTP flags lacked its draft-vocabulary subset (section 7).
-
-## Upstream threads (as of December 19)
-
-- [#5626](https://github.com/Niko1221/Strata/issues/5626): setup's `auto` defeats `--deterministic` (December 17); `STRATA_REPEATABLE` keeps it too (December 19), answered by draft [PR #10277](https://github.com/Niko1221/Strata/pull/10277).
-- [#9547](https://github.com/Niko1221/Strata/issues/9547): the prompt-path layout dependence of .strata tiers and `STRATA_PREFILL_GROUP_GATHER=0` (December 17); the Compact follow-up (December 19).
-- [#10276](https://github.com/Niko1221/Strata/issues/10276): `--deterministic` forces `--pcie-frac 1` on .strata packs (December 19).
-- [#10340](https://github.com/Niko1221/Strata/issues/10340): Drafting Auto starts Ultra plain on 16 GB CUDA cards, while MTP decodes 13–35% faster here (December 19; a correction the same day: our MTP arm lacked the Control's draft-vocabulary subset).
-- [PR #7840](https://github.com/Niko1221/Strata/pull/7840): the earlier hybrid, which came before ours.
 
 ## License
 
