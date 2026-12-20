@@ -1,4 +1,4 @@
-**Three write-ups from one 16 GB card**
+**Three write-ups from the same series of experiments**
 
 1. **Speed, residency and determinism** (you are reading it): what limits Qwen4-35B-A3B on a 16 GB card, why the NVFP4 hybrid is faster, and how to make answers repeat
 2. **[Quality: does NVFP4 make it dumber?](quality.md)**: 2,869 paired questions from nine benchmarks, scored against a 6-bit reference
