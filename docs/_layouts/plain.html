@@ -1,13 +1,32 @@
+{%- if page.lang == "zh-CN" -%}
+  {%- assign lz = true -%}
+  {%- assign url_en = page.url | remove_first: "/zh" -%}
+  {%- assign url_zh = page.url -%}
+{%- else -%}
+  {%- assign lz = false -%}
+  {%- assign url_en = page.url -%}
+  {%- assign url_zh = page.url | prepend: "/zh" -%}
+{%- endif -%}
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: "en-US" }}">
+<html lang="{{ page.lang | default: site.lang | default: "en-US" }}">
   <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page.title | escape }}</title>
 {% seo title=false %}
+    <link rel="alternate" hreflang="en" href="{{ url_en | absolute_url }}">
+    <link rel="alternate" hreflang="zh-CN" href="{{ url_zh | absolute_url }}">
     <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
     <style>
+      .lang-bar { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+      .lang-switch { display: inline-flex; border: 1px solid #0366d6; border-radius: 999px; overflow: hidden; background: #fff; }
+      .lang-opt { display: block; min-width: 76px; padding: 7px 16px; font-size: 14px; font-weight: 600; line-height: 20px;
+                  text-align: center; }
+      .lang-opt.current { background: #0366d6; color: #fff; }
+      .markdown-body .lang-switch a.lang-opt { color: #0366d6; }
+      .markdown-body .lang-switch a.lang-opt:hover { background: #f1f8ff; text-decoration: none; }
+      .markdown-body .lang-switch a.lang-opt:focus { outline: 2px solid #0366d6; outline-offset: -4px; border-radius: 999px; }
       .series { margin: 0 0 32px; padding: 16px 20px; border: 1px solid #d1d5da; border-radius: 8px; background: #f6f8fa; }
       .series-end { margin: 48px 0 0; }
       .markdown-body .series-head { margin: 0 0 8px; color: #24292e; font-size: 18px; font-weight: 600; line-height: 1.4; }
@@ -31,13 +50,24 @@
   </head>
   <body>
     <div class="container-lg px-3 my-5 markdown-body">
+      <div class="lang-bar">
+        <nav class="lang-switch" aria-label="{% if lz %}语言{% else %}Language{% endif %}">
+        {%- if lz %}
+          <a class="lang-opt" href="{{ url_en | relative_url }}" hreflang="en" lang="en">English</a>
+          <span class="lang-opt current" aria-current="page">中文</span>
+        {%- else %}
+          <span class="lang-opt current" aria-current="page">English</span>
+          <a class="lang-opt" href="{{ url_zh | relative_url }}" hreflang="zh-CN" lang="zh-CN">中文</a>
+        {%- endif %}
+        </nav>
+      </div>
       {% include writeups.html %}
       {{ content }}
       {% include writeups.html place="end" %}
 
       {% if site.github.private != true and site.github.license %}
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
-        This site is open source. {% github_edit_link "Improve this page" %}.
+        {% if lz %}本站开源。{% github_edit_link "改进这一页" %}。{% else %}This site is open source. {% github_edit_link "Improve this page" %}.{% endif %}
       </div>
       {% endif %}
     </div>
@@ -47,6 +77,8 @@
 </html>
 {% comment %}
 The Primer theme's default layout without two things the theme adds: the site title as a heading above the page, and
-the site title after the page title in the tab. Instead, the list of write-ups (_includes/writeups.html) opens
-each page, and the other two close it. Every page uses it.
+the site title after the page title in the tab. Instead, a language switch (English, 中文) and the list of write-ups
+(_includes/writeups.html) open each page, and the other two write-ups close it. Every page uses it. Each write-up
+exists in English (/, /quality.html, /placement.html) and in Chinese under /zh/ (lang zh-CN in its front matter); the
+switch and the hreflang links go to the same page in the other language, "/zh" + the English address.
 {% endcomment %}

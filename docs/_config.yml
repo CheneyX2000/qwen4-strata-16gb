@@ -1,4 +1,5 @@
-# GitHub Pages (main:/docs): the write-ups as standalone pages, each opening with a list of all three
+# GitHub Pages (main:/docs): the write-ups as standalone pages, in English and, under zh/, in Chinese
+# (build_zh_pages.py), each opening with a switch to the other language and a list of all three
 # (_data/writeups.yml), the home page with a large-image card for links. The material stays in the repository,
 # and the pages link to it there. Written by build_github_readme.py.
 title: "Qwen4-35B-A3B on a 16 GB RTX 5060 Ti in Strata"

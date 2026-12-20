@@ -1,16 +1,23 @@
 # The write-ups in this order: on the Pages site, the list at the top of every page and the other two at its end
 # (_includes/writeups.html); on GitHub, the same lists at the top and the end of README.md, quality.md and
 # placement.md (writeups_nav.py, used by build_github_readme.py, build_quality_page.py and build_placement_page.py).
-# url is the page on the site, file the same text in the repository, blurb one line on what it answers.
+# url is the page on the site, file the same text in the repository, blurb one line on what it answers. label_zh and
+# blurb_zh are the same in Chinese, for the Chinese pages under zh/ (build_zh_pages.py), whose url is "/zh" + url.
 - url: /
   file: README.md
   label: "Speed, residency and determinism"
   blurb: "What limits Qwen4-35B-A3B on a 16 GB card, why the NVFP4 hybrid is faster, and how to make answers repeat"
+  label_zh: "速度、常驻与确定性"
+  blurb_zh: "16 GB 卡上是什么在限制 Qwen4-35B-A3B，NVFP4 混合版为什么更快，以及怎样让答案可重复"
 - url: /quality.html
   file: quality.md
   label: "Quality: does NVFP4 make it dumber?"
   blurb: "2,869 paired questions from nine benchmarks, scored against a 6-bit reference"
+  label_zh: "质量：NVFP4 会让它变笨吗？"
+  blurb_zh: "来自九个基准的 2,869 道配对题，对照 6 bit 的参考版评分"
 - url: /placement.html
   file: placement.md
   label: "Placement: same prompt, different answer"
   blurb: "Where an expert runs can change the answer, and what that means for determinism, drafting and benchmarks"
+  label_zh: "专家放置：同一个提示，不同的答案"
+  blurb_zh: "专家在哪里算会改变答案，以及这对确定性、草稿和基准测试意味着什么"

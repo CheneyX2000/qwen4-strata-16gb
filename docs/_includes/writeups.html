@@ -1,23 +1,32 @@
+{%- if page.lang == "zh-CN" -%}
+  {%- assign wz = true -%}
+{%- else -%}
+  {%- assign wz = false -%}
+{%- endif -%}
 {%- if include.place == "end" %}
-<nav class="series series-end" aria-label="Read next">
-  <p class="series-head">Read next</p>
+<nav class="series series-end" aria-label="{% if wz %}接着读{% else %}Read next{% endif %}">
+  <p class="series-head">{% if wz %}接着读{% else %}Read next{% endif %}</p>
   <ul class="series-list">
   {%- for w in site.data.writeups %}
-  {%- unless page.url == w.url %}
-    <li class="series-item"><a class="series-title" href="{{ w.url | relative_url }}">{{ w.label }}</a><span class="series-blurb">{{ w.blurb }}</span></li>
+  {%- if wz %}{% assign w_url = w.url | prepend: "/zh" %}{% assign w_label = w.label_zh %}{% assign w_blurb = w.blurb_zh %}
+  {%- else %}{% assign w_url = w.url %}{% assign w_label = w.label %}{% assign w_blurb = w.blurb %}{% endif %}
+  {%- unless page.url == w_url %}
+    <li class="series-item"><a class="series-title" href="{{ w_url | relative_url }}">{{ w_label }}</a><span class="series-blurb">{{ w_blurb }}</span></li>
   {%- endunless %}
   {%- endfor %}
   </ul>
 </nav>
 {%- else %}
-<nav class="series" aria-label="Write-ups">
-  <p class="series-head">Three write-ups from one 16 GB card</p>
+<nav class="series" aria-label="{% if wz %}文章列表{% else %}Write-ups{% endif %}">
+  <p class="series-head">{% if wz %}同一张 16 GB 卡上的三篇文章{% else %}Three write-ups from one 16 GB card{% endif %}</p>
   <ol class="series-list">
   {%- for w in site.data.writeups %}
-  {%- if page.url == w.url %}
-    <li class="series-item current" aria-current="page"><span class="series-title">{{ w.label }}</span><span class="series-here">You are reading it</span><span class="series-blurb">{{ w.blurb }}</span></li>
+  {%- if wz %}{% assign w_url = w.url | prepend: "/zh" %}{% assign w_label = w.label_zh %}{% assign w_blurb = w.blurb_zh %}
+  {%- else %}{% assign w_url = w.url %}{% assign w_label = w.label %}{% assign w_blurb = w.blurb %}{% endif %}
+  {%- if page.url == w_url %}
+    <li class="series-item current" aria-current="page"><span class="series-title">{{ w_label }}</span><span class="series-here">{% if wz %}正在阅读{% else %}You are reading it{% endif %}</span><span class="series-blurb">{{ w_blurb }}</span></li>
   {%- else %}
-    <li class="series-item"><a class="series-title" href="{{ w.url | relative_url }}">{{ w.label }}</a><span class="series-blurb">{{ w.blurb }}</span></li>
+    <li class="series-item"><a class="series-title" href="{{ w_url | relative_url }}">{{ w_label }}</a><span class="series-blurb">{{ w_blurb }}</span></li>
   {%- endif %}
   {%- endfor %}
   </ol>
@@ -26,4 +35,6 @@
 {% comment %}
 The write-ups, one per line with a line on what each answers: all three at the top of each page (layout plain), this
 one marked; the other two at its end (place="end"). The list is _data/writeups.yml; the style is in the layout's head.
+A Chinese page (lang zh-CN, under zh/) gets the Chinese labels and blurbs (label_zh, blurb_zh) and the Chinese pages'
+addresses, "/zh" + url.
 {% endcomment %}
