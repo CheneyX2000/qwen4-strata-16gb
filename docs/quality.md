@@ -2,6 +2,11 @@
 layout: plain
 title: "Does NVFP4 make Qwen4-35B-A3B dumber? 2,869 paired questions against a 6-bit reference on a 16 GB RTX 5060 Ti"
 description: "Swapping the routed experts of Qwen4-35B-A3B's Ultra tier in Strata for RadixArk's NVFP4 experts: +0.9 points on 2,869 paired items (95% interval −0.2 to +2.1), and about as many changed answers as a rerun."
+image:
+  path: /assets/social-card-quality.png
+  width: 1280
+  height: 640
+  alt: "Does NVFP4 make Qwen4-35B-A3B dumber? +0.9 points against Ultra on 2,869 paired items from nine benchmarks, 95% interval −0.2 to +2.1; 9.7–12.2% of items flip when the experts are swapped, 10.0–10.3% when the same setup is restarted; at all 1,749 positions at 1K context where Ultra gives its top token 0.9 or more, the hybrid picks it too."
 ---
 
 # Does NVFP4 make Qwen4-35B-A3B dumber? 2,869 paired questions against a 6-bit reference on a 16 GB RTX 5060 Ti
